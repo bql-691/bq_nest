@@ -134,6 +134,10 @@ create_local() {
     --exclude coverage \
     --exclude '*.db' \
     --exclude .env \
+    --exclude .agents \
+    --exclude .claude \
+    --exclude .windsurf \
+    --exclude skills-lock.json \
     -cf - . | tar -C "$dest" -xf -
   finish_project "$name" "$dest"
 }

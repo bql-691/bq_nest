@@ -18,6 +18,9 @@ const skipDirs = new Set([
   'coverage',
   'scripts',
   '.husky',
+  '.agents',
+  '.claude',
+  '.windsurf',
 ]);
 const textExtensions = new Set([
   '.ts',
@@ -26,6 +29,7 @@ const textExtensions = new Set([
   '.cjs',
   '.json',
   '.md',
+  '.mdc',
   '.prisma',
   '.toml',
   '.yml',
@@ -48,6 +52,7 @@ async function rewriteFile(file) {
 }
 
 function shouldRewrite(file) {
+  if (path.basename(file) === 'skills-lock.json') return false;
   if (path.basename(file) === '.env.example') return true;
   return textExtensions.has(path.extname(file));
 }
