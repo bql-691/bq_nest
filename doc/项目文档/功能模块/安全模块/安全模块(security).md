@@ -6,7 +6,7 @@
 - [功能定义](#功能定义)
 - [核心业务层](#核心业务层)
   - [AuthController](#authcontroller)
-  - [JwtAuthGuard](#jwtauthguard)
+  - [AuthGuard 与 JwtPrincipalReader](#authguard-与-jwtprincipalreader)
 - [核心模型](#核心模型)
 - [核心业务](#核心业务)
   - [登录](#登录)
@@ -17,23 +17,49 @@
 ```text
 src/features/security/
 ├── application/
-│   └── security_application.ts
+│   ├── commands/
+│   │   ├── login_command.ts
+│   │   └── register_user_command.ts
+│   ├── queries/
+│   │   └── get_user_profile_query.ts
+│   ├── read_models/
+│   │   └── user_profile_read_model.ts
+│   ├── results/
+│   │   └── login_result.ts
+│   ├── security_application.ts
+│   └── __tests__/
+│       └── security_application.test.ts
 ├── domain/
 │   ├── entities/
-│   │   └── user_entity.ts
-│   ├── repositories/
-│   │   └── i_user_repository.ts
-│   ├── password_hasher.ts
-│   └── token_issuer.ts
+│   │   └── user.ts
+│   ├── events/
+│   │   └── user_registered_event.ts
+│   ├── values/
+│   │   ├── password_hash.ts
+│   │   ├── roles.ts
+│   │   └── username.ts
+│   ├── services/
+│   │   └── policies/
+│   │       └── password_policy.ts
+│   ├── i_infra/
+│   │   ├── ports/
+│   │   │   ├── password_hasher.ts
+│   │   │   └── token_issuer.ts
+│   │   └── repositories/
+│   │       └── i_user_repository.ts
+│   └── __tests__/
 ├── infra/
-│   ├── bcrypt_password_hasher.ts
-│   ├── jwt_auth_guard.ts
-│   ├── jwt_token_issuer.ts
+│   ├── auth/
+│   │   ├── jwt_principal_reader.ts
+│   │   └── jwt_token_issuer.ts
+│   ├── crypto/
+│   │   └── bcrypt_password_hasher.ts
 │   └── persistence/
 │       └── prisma_user_repository.ts
 ├── i18n/
+│   ├── en_us.ts
 │   ├── index.ts
-│   └── locales/
+│   └── zh_cn.ts
 ├── presentation/
 │   ├── auth_controller.ts
 │   └── dto/
@@ -42,15 +68,17 @@ src/features/security/
 └── security_module.ts
 ```
 
-`security_module.ts` 把 `IUserRepository`、`PasswordHasher`、`TokenIssuer` 绑到 Prisma、bcrypt 和 JWT 实现，并把 `JwtAuthGuard` 注册为全局守卫。
+`security_module.ts` 导入 `PlatformModule` 取得 `IEventBus`，把 `IUserRepository`、`PasswordHasher`、`TokenIssuer` 绑到 Prisma、bcrypt 和 JWT 实现，并把 `PRINCIPAL_READER` 绑到 `JwtPrincipalReader`。模块只导出 `PRINCIPAL_READER`。
+
+`AuthGuard` 在 `src/app/auth`，由 `AppModule` 注册为 `APP_GUARD`。它只依赖 `IPrincipalReader`，不知道 JWT 和用户仓储。
 
 ## 功能定义
 
 安全模块提供身份用例，并校验后续请求的访问凭证。
 
-- `register(input)`：校验用户名、密码和确认密码，保存一个角色为 `user` 的用户。
-- `login(input)`：核对口令，签发访问凭证，返回 `{ token, user }`。
-- `me(actor)`：按 `Actor.id` 读取当前用户的公开资料。
+- `register(command)`：校验用户名、密码和确认密码，保存一个角色为 `user` 的用户，并发布 `UserRegisteredEvent`。
+- `login(command)`：核对口令，签发访问凭证，返回 `LoginResult`。
+- `me(query)`：按 `query.actorId` 读取当前用户的公开资料。
 
 这些方法在 `SecurityApplication`。用户名去掉首尾空白后不少于 3 个字符，密码不少于 6 个字符，注册时两次密码相同。用户名已存在时返回 409。登录失败返回 401。消息键是 `security.err_invalid_credentials`。没有 `Accept-Language` 时，响应里的消息是「用户名或密码错误」。
 
@@ -66,49 +94,77 @@ src/features/security/
 | `login(dto: LoginDto)`                      | `POST /auth/login`。公开。HTTP 状态固定为 200    |
 | `me(actor: Actor)`                          | `GET /auth/me`。需要凭证                         |
 
-`LoginDto` 要求 `username`、`password`。`RegisterDto` 再增加 `confirmPassword`。用户名在 DTO 里去掉首尾空白。两次密码是否相同由用例判断。
+`LoginDto` 要求 `username`、`password`。`RegisterDto` 再增加 `confirmPassword`。用户名在 DTO 里去掉首尾空白。两次密码是否相同由用例判断。Controller 把 DTO 收成 `RegisterUserCommand`、`LoginCommand`、`GetUserProfileQuery`。
 
-### JwtAuthGuard
+### AuthGuard 与 JwtPrincipalReader
 
-全局守卫。文件：`src/features/security/infra/jwt_auth_guard.ts`。
+`AuthGuard` 是全局守卫。文件：`src/app/auth/auth_guard.ts`。
 
-| 方法                                     | 说明                                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ |
-| `canActivate(context): Promise<boolean>` | 公开路由直接放行。否则校验 `Authorization: Bearer`，并把 `Actor` 写到 `request.user` |
+| 方法                                     | 说明                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| `canActivate(context): Promise<boolean>` | 公开路由直接放行。否则调用 `IPrincipalReader.resolve` 写入 `request.user` |
 
-凭证缺失、签名无效或用户已不存在时抛出 `DomainError(401)`。
+`JwtPrincipalReader` 是 security 的实现。文件：`src/features/security/infra/auth/jwt_principal_reader.ts`。
+
+| 方法                               | 说明                                               |
+| ---------------------------------- | -------------------------------------------------- |
+| `resolve(request): Promise<Actor>` | 校验 `Authorization: Bearer`，查用户，返回 `Actor` |
+
+凭证缺失、签名无效或用户已不存在时抛出 `DomainError('unauthenticated', ...)`。
 
 ## 核心模型
 
-| 类型              | 文件                                                             | 定义                                                 |
-| ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
-| `UserEntity`      | `src/features/security/domain/entities/user_entity.ts`           | 用户。持有 `id`、`username`、`passwordHash`、`roles` |
-| `PublicUser`      | 同上                                                             | 对外的用户。只有 `id`、`username`、`roles`           |
-| `IUserRepository` | `src/features/security/domain/repositories/i_user_repository.ts` | `findByUsername`、`findById`、`save`                 |
-| `PasswordHasher`  | `src/features/security/domain/password_hasher.ts`                | `hash`、`verify`                                     |
-| `TokenIssuer`     | `src/features/security/domain/token_issuer.ts`                   | `issue(user)` 返回访问凭证                           |
+| 类型                   | 文件                                                                       | 定义                                                       |
+| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `User`                 | `src/features/security/domain/entities/user.ts`                            | 用户聚合根。持有 `id`、`Username`、`PasswordHash`、`Roles` |
+| `Username`             | `src/features/security/domain/values/username.ts`                          | 去掉首尾空白，至少 3 个字符                                |
+| `PasswordHash`         | `src/features/security/domain/values/password_hash.ts`                     | 非空；不打印、不序列化                                     |
+| `Roles`                | `src/features/security/domain/values/roles.ts`                             | 至少一个角色；`admin` 拥有全部权限                         |
+| `PasswordPolicy`       | `src/features/security/domain/services/policies/password_policy.ts`        | 密码至少 6 个字符                                          |
+| `UserProfileReadModel` | `src/features/security/application/read_models/user_profile_read_model.ts` | 对外的用户。只有 `id`、`username`、`roles`                 |
+| `IUserRepository`      | `src/features/security/domain/i_infra/repositories/i_user_repository.ts`   | `findByUsername`、`findById`、`save`                       |
+| `PasswordHasher`       | `src/features/security/domain/i_infra/ports/password_hasher.ts`            | `hash`、`verify`                                           |
+| `TokenIssuer`          | `src/features/security/domain/i_infra/ports/token_issuer.ts`               | `issue(user)` 返回访问凭证                                 |
+| `LoginResult`          | `src/features/security/application/results/login_result.ts`                | `{ token, user: UserProfileReadModel }`                    |
 
 ```mermaid
 classDiagram
-  class UserEntity {
+  class User {
     id
-    username
-    passwordHash
-    roles
+    usernameValue
+    passwordHashValue
+    rolesValue
     hasPermission(permission)
-    toPublic()
+    register(input)
+    restore(input)
   }
-  class PublicUser {
+  class Username {
+    value
+    create(raw)
+  }
+  class PasswordHash {
+    value
+    create(raw)
+  }
+  class Roles {
+    values
+    hasPermission(permission)
+  }
+  class UserProfileReadModel {
     id
     username
     roles
+    fromEntity(user)
   }
-  UserEntity --> PublicUser
+  User --> Username
+  User --> PasswordHash
+  User --> Roles
+  User --> UserProfileReadModel
 ```
 
-`toPublic` 去掉 `passwordHash`。`hasPermission` 与 `Actor.hasPermission` 使用同一规则：角色含 `admin` 或含指定权限。
+`User.register` 接收已经校验过的 `Username`、`PasswordHash`、`Roles`，并记录 `UserRegisteredEvent`。`User.restore` 从数据库值恢复，不重复校验。`UserProfileReadModel.fromEntity` 去掉 `passwordHash`。`Roles.toPermissions` 把 `admin` 映射成 `*`，其他角色原样成为权限。`Actor.hasPermission` 只查 permissions。
 
-登录成功的结果是 `LoginResult`：`token` 和 `user`。它定义在 `security_application.ts`，不是实体文件。
+登录成功的结果是 `LoginResult`：`token` 和 `user`。`user` 的类型是 `UserProfileReadModel`，不是实体。
 
 ## 核心业务
 
@@ -121,32 +177,36 @@ sequenceDiagram
   participant IUserRepository
   participant PasswordHasher
   participant TokenIssuer
+  participant UserProfileReadModel
 
-  AuthController->>SecurityApplication: login(dto)
+  AuthController->>SecurityApplication: login(LoginCommand)
   SecurityApplication->>IUserRepository: findByUsername
   SecurityApplication->>PasswordHasher: verify
   SecurityApplication->>TokenIssuer: issue
+  SecurityApplication->>UserProfileReadModel: fromEntity(user)
 ```
 
-`AuthController.login` 把 `LoginDto` 交给 `login`。用例按去掉空白后的用户名查找用户，再用 `PasswordHasher.verify` 核对口令。用户不存在或口令不对时抛出 401。通过对后，`TokenIssuer.issue` 签发凭证，`UserEntity.toPublic` 形成 `user`。
+`AuthController.login` 把 `LoginDto` 收成 `LoginCommand`。用例按去掉空白后的用户名查找用户，再用 `PasswordHasher.verify` 核对 `user.passwordHashValue.value`。用户不存在或口令不对时抛出 `DomainError('unauthenticated', ...)`。通过对后，`TokenIssuer.issue` 签发凭证，`UserProfileReadModel.fromEntity` 形成 `user`。
 
 `JwtTokenIssuer` 把 `sub`、`username`、`roles` 写入凭证。`sub` 是用户 `id`。
 
-`register` 使用同一组端口：先 `findByUsername`，再 `PasswordHasher.hash`，最后 `IUserRepository.save`。`me` 用 `findById`。用户已经不存在时抛出 401，消息是「登录已失效」。
+`register` 先用 `Username.create` 校验用户名，再 `PasswordPolicy.assertValid`，再 `findByUsername` 查重。通过后 `PasswordHasher.hash`，用 `User.register` 创建聚合，`IUserRepository.save` 后把 `pullEvents` 交给 `IEventBus`。`me` 用 `findById`。用户已经不存在时抛出 401，消息是「登录已失效」。
 
 ### 鉴权
 
 ```mermaid
 sequenceDiagram
-  participant JwtAuthGuard
+  participant AuthGuard
+  participant JwtPrincipalReader
   participant IUserRepository
   participant Actor
 
-  JwtAuthGuard->>JwtAuthGuard: canActivate
-  JwtAuthGuard->>IUserRepository: findById
-  JwtAuthGuard->>Actor: request.user
+  AuthGuard->>JwtPrincipalReader: resolve(request)
+  JwtPrincipalReader->>IUserRepository: findById
+  JwtPrincipalReader->>Actor: new Actor(...)
+  AuthGuard->>AuthGuard: request.user = actor
 ```
 
-路由标了 `@Public()` 时，`canActivate` 返回真，不读取凭证。其余路由要求 `Authorization` 以 `Bearer ` 开头。校验签名后用 `payload.sub` 调用 `findById`。用户存在时，用其 `id`、`username`、`roles` 构造 `Actor` 并写入 `request.user`。
+路由标了 `@Public()` 时，`AuthGuard.canActivate` 返回真，不读取凭证。其余路由交给 `JwtPrincipalReader`：要求 `Authorization` 以 `Bearer ` 开头，校验签名后用 `payload.sub` 调用 `findById`。用户存在时，用其 `id`、`username`、`roles` 和 `Roles.toPermissions()` 构造 `Actor`。
 
 控制器再用 [认证](<../../基础应用/认证(auth).md>) 的 `CurrentUser` 取出这个 `Actor`。

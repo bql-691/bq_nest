@@ -26,22 +26,25 @@
 
 ## 聚合
 
-服务端的 `Project` 是项目聚合的根。文件：`src/features/project/domain/entities/project_entity.ts`。
+服务端的 `Project` 是项目聚合的根。文件：`src/features/project/domain/entities/project.ts`。
 
-| 方法或函数                            | 作用                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------- |
-| `assertAccessible(actor)`             | 所有者或持有 `project:write` 的调用者可以通过。否则 404                      |
-| `projectFromClient(id, raw, ownerId)` | 收报文。路径 id 与报文 id 不一致时拒绝。缺少文档时补空文档。名称去掉首尾空白 |
-| `projectFromRecord(record)`           | 把数据库行收成 `Project`                                                     |
-| `plainProject(project)`               | 写出给前端的对象。不含 `ownerId`                                             |
+| 方法或函数                            | 作用                                                         |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `Project.create` / `Project.restore`  | 聚合的生命周期。新建记录 `ProjectCreatedEvent`               |
+| `Project.rename`                      | 名称变化时更新 `updatedAt`，记录 `ProjectRenamedEvent`       |
+| `Project.replaceDocument`             | 替换文档，记录 `ProjectDocumentReplacedEvent`                |
+| `ProjectName.create`                  | 去掉首尾空白，非空                                           |
+| `Document.create`                     | 图形 id 唯一                                                 |
+| `ProjectSnapshotParser.toSaveCommand` | 收报文：路径 id 一致、`type` 判别、缺少文档按空文档          |
+| `PrismaProjectRepository`             | 数据库行 <-> 聚合；版本冲突抛 `project.err_version_conflict` |
 
-图形放在 `Document.shapes`。线段是 `LineShape`，矩形是 `RectShape`。外部通过 `projectFromClient` 提交整份文档，不单独改某一条图形。
+图形放在 `Document.shapes`。线段是 `LineShape`，矩形是 `RectShape`。外部通过 `ProjectSnapshotParser` 提交整份文档，不单独改某一条图形。
 
 落笔长短、撤销和重做在前端的 `Project` 上。保存到这里时，那些栈不在报文里。
 
-安全模块的领域对象是 `UserEntity`。`passwordHash` 只留在实体和数据库。`toPublic()` 得到 `{ id, username, roles }`。用户名不少于 3 个字符，密码不少于 6 个字符，注册时两次密码相同。这些判断在 `SecurityApplication.register`。
+安全模块的领域对象是 `User`。`passwordHash` 只留在实体和数据库。`UserProfileReadModel.fromEntity` 得到 `{ id, username, roles }`。用户名由 `Username.create` 校验，密码由 `PasswordPolicy` 校验，用户由 `User.register` 创建，`SecurityApplication.register` 只编排。
 
-`Actor` 和 `DomainError` 在 `src/app/domain`。它们供多个模块使用，不属于 `UserEntity` 或 `Project`。
+`Actor` 在 `src/shared/contracts`，`DomainError` 在 `src/shared/domain`。它们供多个模块使用，不属于 `User` 或 `Project`。
 
 ## 端口
 
@@ -58,22 +61,24 @@
 ```text
 presentation/auth_controller.ts          接收 LoginDto，调用 login
 application/security_application.ts      查找用户，核对口令，签发凭证
-domain/i_user_repository.ts              声明 findByUsername，返回 UserEntity
-domain/password_hasher.ts                声明 verify
-domain/token_issuer.ts                   声明 issue
+domain/i_infra/repositories/i_user_repository.ts 声明 findByUsername，返回 User
+domain/i_infra/ports/password_hasher.ts    声明 verify
+domain/i_infra/ports/token_issuer.ts       声明 issue
 infra/persistence/prisma_user_repository.ts
-infra/bcrypt_password_hasher.ts
-infra/jwt_token_issuer.ts
+infra/crypto/bcrypt_password_hasher.ts
+infra/auth/jwt_token_issuer.ts
 ```
 
 保存项目：
 
 ```text
-presentation/project_controller.ts       接收路径 id 和报文，调用 save
-application/project_application.ts       检查访问，再保存
-domain/entities/project_entity.ts        projectFromClient 校验报文并写入 ownerId
-domain/i_project_repository.ts           声明 get、save
-infra/persistence/prisma_project_repository.ts
+presentation/project_controller.ts       接收 SaveProjectDto，交给 parser
+presentation/parsers/project_snapshot_parser.ts 校验路径 id，收成 SaveProjectCommand
+application/project_application.ts       取聚合、访问策略、保存、发布事件
+domain/entities/project.ts               rename / replaceDocument / markPersisted
+domain/services/policies/project_access_policy.ts 判断所有者或 project:write
+domain/i_infra/repositories/i_project_repository.ts 声明 list、get、save
+infra/persistence/prisma_project_repository.ts 行 <-> 聚合，version 乐观锁
 ```
 
 `PrismaService`、`CurrentUser`、`ResponseInterceptor` 属于 `src/app`，是全库能力，不是功能模块的领域规则。

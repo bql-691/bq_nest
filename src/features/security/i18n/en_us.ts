@@ -6,4 +6,5 @@ export const enUS = {
   err_invalid_credentials: 'Incorrect username or password',
   err_unauthenticated: 'Not signed in',
   err_session_expired: 'Session expired',
+  err_role_empty: 'User role cannot be empty',
 };

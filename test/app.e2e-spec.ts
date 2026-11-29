@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { configureApp } from '../src/app/http/configure_app.js';
 import { PrismaService } from '../src/app/prisma/prisma_service.js';
+import { PrismaProjectRepository } from '../src/features/project/infra/persistence/prisma_project_repository.js';
 import { AppModule } from '../src/app_module.js';
 
 const snapshot = {
@@ -83,6 +84,7 @@ describe('auth and projects (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(listed.body.data).toHaveLength(1);
+    expect(listed.body.data[0]).not.toHaveProperty('document');
 
     await request(server).get('/projects/p1').expect(401);
 
@@ -91,6 +93,17 @@ describe('auth and projects (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(loaded.body.data.document).toEqual(snapshot.document);
+
+    const repository = new PrismaProjectRepository(app.get(PrismaService));
+    const stale = await repository.get('p1');
+    await app.get(PrismaService).project.update({
+      where: { id: 'p1' },
+      data: { version: { increment: 1 } },
+    });
+    await expect(repository.save(stale!)).rejects.toMatchObject({
+      kind: 'conflict',
+      messageKey: 'project.err_version_conflict',
+    });
   });
 
   it('returns the business message when login fails', async () => {

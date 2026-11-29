@@ -13,7 +13,7 @@
 
 `src/app_module.ts` 的 `AppModule` 引入 `PrismaModule`、`SecurityModule`、`ProjectModule`。功能模块自己的 `*_module.ts` 列出控制器和提供者。
 
-用例标 `@Injectable()`。Nest 看到构造函数参数的类型后，到当前模块的 `providers` 里找这个类型。`SecurityApplication` 需要仓储、口令算法和凭证签发器时，只声明这三个参数。
+用例标 `@Injectable()`。Nest 看到构造函数参数的类型后，到当前模块的 `providers` 里找这个类型。`SecurityApplication` 需要仓储、口令算法、凭证签发器和事件总线时，只声明这四个参数。
 
 ## 单例
 
@@ -31,6 +31,7 @@ providers: [
   { provide: IUserRepository, useClass: PrismaUserRepository },
   { provide: PasswordHasher, useClass: BcryptPasswordHasher },
   { provide: TokenIssuer, useClass: JwtTokenIssuer },
+  { provide: PRINCIPAL_READER, useClass: JwtPrincipalReader },
 ];
 ```
 
@@ -42,12 +43,18 @@ providers: [
 
 ## 全局守卫
 
-`SecurityModule` 还有一条：
+`SecurityModule` 把 `PRINCIPAL_READER` 绑到 security 的实现：
 
 ```ts
-{ provide: APP_GUARD, useClass: JwtAuthGuard }
+{ provide: PRINCIPAL_READER, useClass: JwtPrincipalReader }
 ```
 
-`APP_GUARD` 使 `JwtAuthGuard` 对全部路由生效。守卫与 `IUserRepository` 的绑定在同一个模块里，构造函数可以直接注入 `JwtService`、`Reflector` 和 `IUserRepository`。`SecurityModule` 另外导出 `IUserRepository`，其他模块引入它之后才能注入这份端口。
+并 `exports: [PRINCIPAL_READER]`。`AuthGuard` 在 `src/app/auth`，由 `AppModule` 注册：
 
-公开路由不靠另一个守卫，而靠路由上的 `@Public()`。守卫读到这个元数据后放行。
+```ts
+{ provide: APP_GUARD, useClass: AuthGuard }
+```
+
+`AuthGuard` 只依赖 `IPrincipalReader`，不知道 JWT 和用户仓储。`JwtPrincipalReader` 在 security 的 `infra/auth` 里，负责校验凭证、查用户并返回 `Actor`。`SecurityModule` 不再导出 `IUserRepository`。
+
+公开路由不靠另一个守卫，而靠路由上的 `@Public()`。`AuthGuard` 读到这个元数据后放行。

@@ -1,66 +1,26 @@
-import 'reflect-metadata';
-import { Type } from 'class-transformer';
-import { Equals, IsArray, IsNumber, IsString, MinLength, ValidateNested } from 'class-validator';
-
-export class LineShape {
-  @Equals('project/LineShape')
-  type = 'project/LineShape' as const;
-
-  @IsString()
-  @MinLength(1)
-  id!: string;
-
-  @IsNumber()
-  x1!: number;
-
-  @IsNumber()
-  y1!: number;
-
-  @IsNumber()
-  x2!: number;
-
-  @IsNumber()
-  y2!: number;
-}
-
-export class RectShape {
-  @Equals('project/RectShape')
-  type = 'project/RectShape' as const;
-
-  @IsString()
-  @MinLength(1)
-  id!: string;
-
-  @IsNumber()
-  x!: number;
-
-  @IsNumber()
-  y!: number;
-
-  @IsNumber()
-  width!: number;
-
-  @IsNumber()
-  height!: number;
-}
-
-const shapeTypes = [
-  { name: 'project/LineShape', value: LineShape },
-  { name: 'project/RectShape', value: RectShape },
-];
+import { DomainError } from '../../../../shared/domain/domain_error.js';
+import type { Shape } from './shape.type.js';
 
 export class Document {
-  @Equals('project/Document')
-  type = 'project/Document' as const;
+  private constructor(readonly shapes: readonly Shape[]) {}
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => LineShape, {
-    keepDiscriminatorProperty: true,
-    discriminator: {
-      property: 'type',
-      subTypes: shapeTypes,
-    },
-  })
-  shapes: Array<LineShape | RectShape> = [];
+  static empty(): Document {
+    return new Document([]);
+  }
+
+  static create(shapes: readonly Shape[]): Document {
+    const ids = new Set<string>();
+    for (const shape of shapes) {
+      const id = shape.id.value;
+      if (ids.has(id)) {
+        throw new DomainError('validation', 'project.err_shape_duplicate');
+      }
+      ids.add(id);
+    }
+    return new Document([...shapes]);
+  }
+
+  static restore(shapes: readonly Shape[]): Document {
+    return new Document([...shapes]);
+  }
 }

@@ -19,7 +19,7 @@
 
 连接地址来自 `DATABASE_URL`。适配器是 `PrismaBetterSqlite3`。迁移文件在 `prisma/migrations`。`npm run start:dev` 和 `npm run build` 会先执行 `prisma generate`。
 
-`User.roles` 和 `Project.document` 在库里都是字符串。仓储负责把它们收成领域对象。
+`User.roles` 和 `Project.document` 在库里都是字符串。仓储负责把它们收成领域对象。`Project.version` 用于乐观锁，新建和更新都写 1 起。
 
 ## 使用示例
 

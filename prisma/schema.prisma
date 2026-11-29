@@ -23,6 +23,7 @@ model Project {
   document  String
   ownerId   String
   updatedAt Int
+  version   Int    @default(1)
   owner     User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@index([ownerId])

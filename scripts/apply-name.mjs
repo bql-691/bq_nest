@@ -39,7 +39,7 @@ const textExtensions = new Set([
 ]);
 
 function replaceBqPrefix(text) {
-  return text.replace(/(^|[^A-Za-z0-9])bq/g, `$1${projectName}`);
+  return text.replaceAll('bq_nest', `${projectName}_nest`);
 }
 
 async function rewriteFile(file) {
@@ -80,4 +80,4 @@ async function processDir(dir) {
 }
 
 await processDir(root);
-console.log(`已将 bq 前缀替换为 ${projectName}`);
+console.log(`已将包名 bq_nest 替换为 ${projectName}_nest`);

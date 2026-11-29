@@ -7,7 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { DomainError } from '../domain/domain_error.js';
+import { statusByDomainErrorKind } from './error_status.js';
+import { DomainError } from '../../shared/domain/domain_error.js';
 import { I18n, resolveLanguage } from '../i18n/i18n.js';
 
 @Injectable()
@@ -24,9 +25,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const language = resolveLanguage(request.headers['accept-language']);
 
     if (exception instanceof DomainError) {
-      response.status(exception.status).json({
-        code: exception.status,
-        message: this.i18n.translateMessage(exception.message, language),
+      const status = statusByDomainErrorKind[exception.kind];
+      response.status(status).json({
+        code: status,
+        message: this.i18n.translateMessage(exception.messageKey, language),
         data: null,
       });
       return;

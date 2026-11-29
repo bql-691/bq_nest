@@ -40,7 +40,7 @@ configureApp(app);
 
 ```ts
 if (!user || !matched) {
-  throw new DomainError(401, 'security.err_invalid_credentials');
+  throw new DomainError('unauthenticated', 'security.err_invalid_credentials');
 }
 ```
 
@@ -61,4 +61,4 @@ sequenceDiagram
 
 控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message: 'ok', data }`。`data` 为空时写成 `null`。
 
-异常不走这条成功路径。`DomainError` 使用它自己的 `status`，`message` 按本次请求翻译。`HttpException` 使用它的状态码；校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
+异常不走这条成功路径。`DomainError` 使用 `statusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。

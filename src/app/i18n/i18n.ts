@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import i18n from 'i18next';
 import { buildResources } from './catalog.js';
-
-export type Language = 'zh' | 'en';
+import type { Language } from './language.type.js';
 
 export function resolveLanguage(header: string | string[] | undefined): Language {
   const raw = Array.isArray(header) ? header[0] : header;

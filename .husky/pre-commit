@@ -1,2 +1,8 @@
 npm run format:check
 npm run lint
+npm run check:structure
+npm run check:naming
+npm run check:architecture
+npm run check:docs
+npm run check:i18n
+npm run check:tech

@@ -1,56 +1,63 @@
 import { Injectable } from '@nestjs/common';
-import { DomainError } from '../../../../app/domain/domain_error.js';
 import { PrismaService } from '../../../../app/prisma/prisma_service.js';
-import { UserEntity } from '../../domain/entities/user_entity.js';
-import { IUserRepository } from '../../domain/repositories/i_user_repository.js';
+import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { User } from '../../domain/entities/user.js';
+import { IUserRepository } from '../../domain/i_infra/repositories/i_user_repository.js';
 
 @Injectable()
 export class PrismaUserRepository extends IUserRepository {
-  constructor(private prisma: PrismaService) {
+  constructor(private prismaService: PrismaService) {
     super();
   }
 
-  async findByUsername(username: string): Promise<UserEntity | null> {
-    const record = await this.prisma.user.findUnique({ where: { username } });
-    return record ? toUser(record) : null;
+  async findByUsername(username: string): Promise<User | null> {
+    const record = await this.prismaService.user.findUnique({ where: { username } });
+    return record ? toDomain(record) : null;
   }
 
-  async findById(id: string): Promise<UserEntity | null> {
-    const record = await this.prisma.user.findUnique({ where: { id } });
-    return record ? toUser(record) : null;
+  async findById(id: string): Promise<User | null> {
+    const record = await this.prismaService.user.findUnique({ where: { id } });
+    return record ? toDomain(record) : null;
   }
 
-  async save(user: UserEntity): Promise<void> {
-    const roles = JSON.stringify(user.roles);
+  async save(user: User): Promise<void> {
+    const roles = JSON.stringify(user.rolesValue.values);
     try {
-      await this.prisma.user.upsert({
+      await this.prismaService.user.upsert({
         where: { id: user.id },
         create: {
           id: user.id,
-          username: user.username,
-          passwordHash: user.passwordHash,
+          username: user.usernameValue.value,
+          passwordHash: user.passwordHashValue.value,
           roles,
         },
         update: {
-          username: user.username,
-          passwordHash: user.passwordHash,
+          username: user.usernameValue.value,
+          passwordHash: user.passwordHashValue.value,
           roles,
         },
       });
     } catch (error) {
-      if (isUniqueConflict(error)) throw new DomainError(409, 'security.err_username_exists');
+      if (isUniqueConflict(error)) {
+        throw new DomainError('conflict', 'security.err_username_exists');
+      }
       throw error;
     }
   }
 }
 
-function toUser(record: {
+function toDomain(record: {
   id: string;
   username: string;
   passwordHash: string;
   roles: string;
-}): UserEntity {
-  return new UserEntity(record.id, record.username, record.passwordHash, parseRoles(record.roles));
+}): User {
+  return User.restore({
+    id: record.id,
+    username: record.username,
+    passwordHash: record.passwordHash,
+    roles: parseRoles(record.roles),
+  });
 }
 
 function parseRoles(raw: string): string[] {

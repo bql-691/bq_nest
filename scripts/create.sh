@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 创建项目，并把源码中的 bq 前缀换成项目名。
+# 创建项目，并把包名 bq_nest 换成项目名。
 # 远程: curl -fsSL https://git.liangbaiqiang.com/bql/bq_nest/raw/branch/main/scripts/create.sh | bash -s -- shop
 # 本地: bash scripts/create.sh local /path/to/shop
 set -euo pipefail
@@ -8,10 +8,14 @@ HOST="https://git.liangbaiqiang.com"
 OWNER="bql"
 REPO="bq_nest"
 REF="${BQ_REF:-main}"
+NO_DOC=0
+NO_RULES=0
 
 usage() {
-  echo "远程: curl -fsSL ${HOST}/${OWNER}/${REPO}/raw/branch/${REF}/scripts/create.sh | bash -s -- <项目名>" >&2
-  echo "本地: bash scripts/create.sh local <目录>" >&2
+  echo "远程: curl -fsSL ${HOST}/${OWNER}/${REPO}/raw/branch/${REF}/scripts/create.sh | bash -s -- [--no-doc] [--no-rules] <项目名>" >&2
+  echo "本地: bash scripts/create.sh local [--no-doc] [--no-rules] <目录>" >&2
+  echo "--no-doc    不带 doc 目录及其内部文件" >&2
+  echo "--no-rules  不带 rules、skills，以及 .cursor 中的副本" >&2
   echo "项目名需为小写字母开头，只含小写字母、数字和连字符" >&2
 }
 
@@ -29,11 +33,46 @@ require_node() {
   }
 }
 
+omit_optional() {
+  local dest="$1"
+  if [[ "$NO_DOC" == 1 ]]; then
+    rm -rf "$dest/doc"
+    echo "未包含 doc 目录"
+  fi
+  if [[ "$NO_RULES" == 1 ]]; then
+    rm -rf "$dest/rules" "$dest/skills" "$dest/.cursor/rules" "$dest/.cursor/skills"
+    rmdir "$dest/.cursor" 2>/dev/null || true
+    echo "未包含 rules 与 skills"
+  fi
+  if [[ "$NO_DOC" == 1 || "$NO_RULES" == 1 ]]; then
+    node --input-type=module - "$dest" "$NO_DOC" "$NO_RULES" <<'NODE'
+import fs from 'node:fs';
+import path from 'node:path';
+
+const dest = process.argv[2];
+const noDoc = process.argv[3] === '1';
+const noRules = process.argv[4] === '1';
+const readme = path.join(dest, 'README.md');
+if (!fs.existsSync(readme)) process.exit(0);
+const lines = fs
+  .readFileSync(readme, 'utf8')
+  .split('\n')
+  .filter((line) => {
+    if (noDoc && line.includes('](doc/')) return false;
+    if (noRules && line.includes('](rules/')) return false;
+    return true;
+  });
+fs.writeFileSync(readme, lines.join('\n'));
+NODE
+  fi
+}
+
 finish_project() {
   local name="$1"
   local dest="$2"
   node "$dest/scripts/apply-name.mjs" "$name" "$dest"
-  rm -rf "$dest/scripts"
+  rm -f "$dest/scripts/create.sh" "$dest/scripts/apply-name.mjs"
+  omit_optional "$dest"
   cp "$dest/.env.example" "$dest/.env"
   git init -b main "$dest" >/dev/null
   (
@@ -43,7 +82,7 @@ finish_project() {
     npx prisma migrate deploy
   )
   echo "项目已创建: $dest"
-  echo "bq 前缀已替换为 ${name}，例如包名 ${name}_nest"
+  echo "包名已替换为 ${name}_nest"
   echo "已复制 .env，并生成 Prisma 客户端和数据库"
   echo "下一步: cd $dest && npm run start:dev"
 }
@@ -142,10 +181,20 @@ create_local() {
   finish_project "$name" "$dest"
 }
 
-if [[ "${1:-}" == "local" ]]; then
-  create_local "${2:-}"
-elif [[ -n "${1:-}" ]]; then
-  create_remote "$1"
+positionals=()
+for arg in "$@"; do
+  case "$arg" in
+    --no-doc) NO_DOC=1 ;;
+    --no-rules) NO_RULES=1 ;;
+    --) ;;
+    *) positionals+=("$arg") ;;
+  esac
+done
+
+if [[ "${positionals[0]:-}" == "local" ]]; then
+  create_local "${positionals[1]:-}"
+elif [[ -n "${positionals[0]:-}" ]]; then
+  create_remote "${positionals[0]}"
 else
   usage
   exit 1

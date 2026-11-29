@@ -6,4 +6,5 @@ export const zhCN = {
   err_invalid_credentials: '用户名或密码错误',
   err_unauthenticated: '未登录',
   err_session_expired: '登录已失效',
+  err_role_empty: '用户角色不能为空',
 };
