@@ -66,7 +66,8 @@ alwaysApply: true
 | 测试     | `__tests__/<subject>.test.ts`               | `__tests__/security_application.test.ts`  |
 | e2e      | `test/*.e2e-spec.ts`                        | `test/app.e2e-spec.ts`                    |
 
-## 环境
+## 环境与依赖
 
 - 密钥只放在仓库根目录的 `.env`。`.env` 不提交。
-- 实现一篇功能模块文档时，不在 `package.json` 增加依赖。
+- 依赖和技术选型以 `rules/bq-tech-gates.md`、`scripts/tech-baseline.json` 和 `doc/框架/规范/技术选型/README.md` 为准。
+- 实现一篇功能模块文档时，不在 `package.json` 增加依赖；确需新增走技术选型门禁。

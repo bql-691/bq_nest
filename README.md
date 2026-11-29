@@ -84,11 +84,14 @@ src/
 
 ## 规则与文档
 
+- [框架文档](doc/框架/README.md)
 - [项目架构](doc/项目文档/项目架构.md)
 - [代码撰写规范](doc/项目文档/代码撰写规范.md)
 - [服务端差异](doc/框架/规范/代码边界/服务端差异.md)
+- [技术选型](doc/框架/规范/技术选型/README.md)
+- [技术栈](doc/框架/规范/技术选型/技术栈.md)
+- [规则索引](rules/README.md)
 - [代码硬约束](rules/bq-code-standards.md)
-- [命名对齐 ADR](doc/框架/adr/0001-服务端采用bq-react命名与80-20对齐.md)
 - [模块文档](doc/项目文档/功能模块)
 
-提交前会跑 `format:check`、`lint`、`check:structure`、`check:naming`。失败就修，不使用 `--no-verify`。
+提交前会跑 `format:check`、`lint`、`check:structure`、`check:naming`、`check:architecture`、`check:docs`、`check:i18n`、`check:tech`。失败就修，不使用 `--no-verify`。

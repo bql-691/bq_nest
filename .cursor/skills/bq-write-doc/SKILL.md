@@ -7,7 +7,7 @@ description: 按撰写总则和对应撰写说明撰写或更新一篇正式文�
 
 只写 `doc/项目文档/` 下的正式文档。撰写说明里的 `doc/功能模块`、`doc/基础应用`、`doc/项目架构.md`，在本仓库分别是 `doc/项目文档/功能模块`、`doc/项目文档/基础应用`、`doc/项目文档/项目架构.md`。
 
-不改 `src/`，不改 `test/`。不改 `rules/`、`skills/`、`.cursor/rules/`、`.cursor/skills/`。不把 `doc/基础知识/` 的内容写进正式文档。不新建撰写说明里没有的章节。
+不改 `src/`，不改 `test/`。不改 `rules/`、`skills/`、`.cursor/rules/`、`.cursor/skills/`。不新建撰写说明里没有的章节。
 
 ## 先确定这一篇是哪一种
 

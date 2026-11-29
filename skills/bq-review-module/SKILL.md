@@ -5,7 +5,7 @@ description: 按功能模块文档、允许改动表和代码硬约束审核一�
 
 # 审核一次改动
 
-阅读用户写出路径的文档、`rules/bq-doc-driven.md`、`rules/bq-code-standards.md` 和 `git diff`。先写结论，再写必须修改的项。
+阅读用户写出路径的文档、`rules/bq-doc-driven.md`、`rules/bq-code-standards.md`、`rules/bq-tech-gates.md` 和 `git diff`。先写结论，再写必须修改的项。
 
 ```text
 ## 结论
