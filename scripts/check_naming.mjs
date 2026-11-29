@@ -81,6 +81,7 @@ for (const file of walk(path.join(root, 'src'))) {
   if (
     relative.endsWith('_controller.ts') &&
     relative !== 'src/app_controller.ts' &&
+    !relative.startsWith('src/app/health/') &&
     !relative.includes('/presentation/')
   ) {
     violations.push(`${relative}: *Controller 只能放在 presentation 或 app 根`);

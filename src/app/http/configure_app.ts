@@ -1,4 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  INestApplication,
+  StandardSchemaValidationPipe,
+} from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { ResponseInterceptor } from './response_interceptor.js';
 
 export function configureApp(app: INestApplication): void {
@@ -7,14 +13,19 @@ export function configureApp(app: INestApplication): void {
     .map((item) => item.trim())
     .filter(Boolean);
 
+  app.use(helmet());
   app.enableCors({ origin, credentials: true });
   app.useGlobalPipes(
-    new ValidationPipe({
-      // 登录快照里的 $modelType 没有写在 DTO 上，whitelist 会去掉它。
-      // 不要开启 forbidNonWhitelisted，否则这个多余字段会变成 400。
-      whitelist: true,
-      transform: true,
+    new StandardSchemaValidationPipe({
+      exceptionFactory: (issues) => new BadRequestException(issues.map((issue) => issue.message)),
     }),
   );
   app.useGlobalInterceptors(new ResponseInterceptor());
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('bq_nest API')
+    .setVersion('0.1.0')
+    .addBearerAuth()
+    .build();
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
 }

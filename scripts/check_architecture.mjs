@@ -61,6 +61,8 @@ for (const file of walk(path.join(root, 'src'))) {
         spec === 'reflect-metadata' ||
         spec === 'class-validator' ||
         spec === 'class-transformer' ||
+        spec === 'zod' ||
+        spec === '@node-rs/argon2' ||
         spec === 'express' ||
         spec === 'bcrypt' ||
         spec === 'jsonwebtoken'
@@ -80,6 +82,8 @@ for (const file of walk(path.join(root, 'src'))) {
         spec.startsWith('@prisma/') ||
         spec === 'class-validator' ||
         spec === 'class-transformer' ||
+        spec === 'zod' ||
+        spec === '@node-rs/argon2' ||
         spec === 'express'
       ) {
         add(relative, `application-forbidden-import:${spec}`);

@@ -2,16 +2,23 @@
 
 ## 定位
 
-Redis 不是脚手架默认依赖。需要缓存、分布式锁、限流共享状态时再加，先过 [技术选型门禁](../../../../rules/bq-tech-gates.md)。
+缓存不是事实来源。默认用内存缓存；生产多实例时再加 Redis。
 
 ## 固定
 
-- 客户端只用 ioredis；不并存 node-redis / cache-manager 作为第二套。
-- 通过 `app/platform/cache` 的端口使用；`domain` / `application` 不直接 import ioredis。
-- key 必须带命名空间：`<project>:<feature>:<purpose>:<id>`。
+- 缓存 API 用 `@nestjs/cache-manager` + `cache-manager`。
+- Redis store 用 `@keyv/redis`；与 `cache-manager@7` 配套的是 `@keyv/redis@5` + `keyv@5`。
+- 通过 `app/platform` 的 `ICache` 端口使用；`domain` / `application` 不直接 import 任何 Redis 客户端。
+- key 必须带命名空间：`bq_nest:<feature>:<purpose>:<id>`。
 - 每个 key 必须有 TTL；不设永久缓存，除非有明确淘汰策略。
 - 缓存是加速层，不是事实来源；数据库/领域对象仍是权威。
 - 缓存失败不阻断主流程；读不到就走数据库。
+
+## ioredis 的位置
+
+- ioredis 只用于 BullMQ、分布式锁、低层 Redis 操作。
+- 不把 ioredis 当缓存 API；不并存第二套缓存客户端。
+- 队列和缓存可以共用 Redis 实例，但 key 前缀和用途分开。
 
 ## 规则
 
@@ -23,5 +30,5 @@ Redis 不是脚手架默认依赖。需要缓存、分布式锁、限流共享�
 
 ## 检查
 
-- `check:architecture`：domain/application 不 import ioredis。
-- `check:tech`：ioredis 在允许清单；未登记依赖直接失败。
+- `check:architecture`：domain/application 不 import ioredis/`@keyv/redis`。
+- `check:tech`：`@nestjs/cache-manager`、`cache-manager`、`keyv`、`@keyv/redis` 在基线；ioredis 是 opt-in。

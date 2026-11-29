@@ -1,22 +1,10 @@
-import { Equals, IsNumber, IsString, MinLength } from 'class-validator';
+import { z } from 'zod';
 
-export class LineShapeDto {
-  @Equals('project/LineShape')
-  type = 'project/LineShape' as const;
-
-  @IsString()
-  @MinLength(1)
-  id!: string;
-
-  @IsNumber()
-  x1!: number;
-
-  @IsNumber()
-  y1!: number;
-
-  @IsNumber()
-  x2!: number;
-
-  @IsNumber()
-  y2!: number;
-}
+export const LineShapeDto = z.object({
+  type: z.literal('project/LineShape'),
+  id: z.string().min(1),
+  x1: z.number(),
+  y1: z.number(),
+  x2: z.number(),
+  y2: z.number(),
+});

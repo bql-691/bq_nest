@@ -8,6 +8,8 @@ const fixedDirs = new Set([
   'src/app',
   'src/app/auth',
   'src/app/auth/__tests__',
+  'src/app/config',
+  'src/app/health',
   'src/app/http',
   'src/app/http/__tests__',
   'src/app/i18n',

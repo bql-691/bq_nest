@@ -10,7 +10,7 @@
 - project 增加 `version` 乐观锁和 `project_version` migration。
 - security 的 `AuthGuard` 移到 `app/auth`，`SecurityModule` 只导出 `PRINCIPAL_READER`。
 - 新增 `check:structure`、`check:naming`、`check:architecture`、`check:docs`、`check:i18n`、`check:tech`。
-- 移除 `@nestjs/observe`、`@nestjs/mau` 和未使用的 passport 依赖。
+- 默认移除 `@nestjs/observe`、`@nestjs/mau` 和未使用的 passport 依赖；Observe 后续作为 opt-in。
 - 更新 README、架构、模块、基础应用和框架文档。
 - 移除 `doc/基础知识` 和 ADR；框架说明收口到 `doc/框架/`。
 - 新增技术选型规范（JWT、数据库/Prisma、Redis、队列、日志、限流、测试）和 `scripts/tech-baseline.json`；`check:tech` 按允许/禁止清单校验依赖。
@@ -18,6 +18,12 @@
 - `CurrentUserReadModel` / `GetCurrentUserQuery` 改为 `UserProfileReadModel` / `GetUserProfileQuery`；`@CurrentUser()` 装饰器和 `Actor` 保持不变。
 - `create.sh` 支持 `--no-doc` / `--no-rules`，并保留门禁脚本。
 - 新增 `VERSION` / `CHANGELOG.md`，版本升至 `0.1.0`。
+- 请求校验从 class-validator/class-transformer 切到 **Zod 4 + `StandardSchemaValidationPipe`**。
+- 口令从 bcrypt 切到 **Argon2id（`@node-rs/argon2`）**。
+- JWT 改为短期 access token + refresh token rotation；增加 `RefreshToken` 表、`/auth/refresh`、`/auth/logout`，校验 `iss`/`aud`/`alg`。
+- 缓存改为 **`@nestjs/cache-manager` + Keyv**；默认内存，`REDIS_URL` 配置后使用 `@keyv/redis`；ioredis 只留给队列/锁。
+- 新增 `@nestjs/terminus` 健康检查、`@nestjs/schedule`、`@nestjs/swagger`、`@nestjs/throttler`、helmet 和 Zod 环境变量校验。
+- `tech-baseline` 区分 runtime/dev/opt-in/forbidden；`@nestjs/authentication`、`@nestjs/authorization`、`@nestjs/mail`、`@nestjs/storage`、`@nestjs/resilience`、`@nestjs/idempotency`、`@nestjs/observe` 作为 opt-in。
 
 ## 0.0.1
 

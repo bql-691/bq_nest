@@ -13,20 +13,20 @@
 | `infra`        | 本模块 `domain`，以及 `src/app/prisma`、`src/app/platform`、`src/shared`                                             |
 | `presentation` | 本模块 `application`、`domain`，以及 `src/app/auth`、`src/app/http`、`src/shared/contracts` 和项目架构写出的其他模块 |
 
-`src/app` 不写业务用例。`domain` 不引用 Controller，也不引用 Prisma、class-validator、class-transformer。没有内容的层不建空目录。
+`src/app` 不写业务用例。`domain` 不引用 Controller，也不引用 Prisma、Zod、class-validator、class-transformer。没有内容的层不建空目录。
 
 仓储接口放在 `domain/i_infra/repositories`，端口放在 `domain/i_infra/ports`。接口只表达聚合操作，不出现 SQL，返回值是领域对象。
 
 聚合根是外部唯一可以修改的实体。Controller 和其他模块不绕过聚合根改内部实体。
 
-登录返回 `LoginResult`，其中 `user` 的类型是 `UserProfileReadModel`。`passwordHash` 不出现在这个结果里。
+登录返回 `LoginResult`，其中 `accessToken`、`refreshToken` 是凭证，`user` 的类型是 `UserProfileReadModel`。`passwordHash` 不出现在这个结果里。
 
 用例失败时抛 `DomainError(kind, messageKey)`。用例不组装 `{ code, message, data }`。
 
 ## 注入与入口
 
 - 用例、仓储使用 `@Injectable()`，并写入所在 `Module` 的 `providers`。模块内默认单例。不要在用例里 `new` 仓储。
-- 端口用 `{ provide: 端口, useClass: 实现 }` 绑定一次。用例构造函数声明端口类型，不声明 Prisma 或 bcrypt。
+- 端口用 `{ provide: 端口, useClass: 实现 }` 绑定一次。用例构造函数声明端口类型，不声明 Prisma 或 Argon2id。
 - `src/features/<name>/<name>_module.ts` 声明 Controller、用例和端口绑定。它不写业务判断。文件顶部导入 `./i18n/index.js`。
 - 副作用 import 放在文件最上方，单独成行。类型使用 `import type`。
 - 注入字段用完整类型名的小驼峰：`projectRepository`、`passwordHasher`、`securityApplication`；不写 `projects`、`hasher`、`app`、`repo`。
@@ -34,7 +34,7 @@
 
 ## 路由与文案
 
-- 路由写在本模块 Controller 上。公开路由加 `@Public()`，其余需要登录。
+- 路由写在本模块 Controller 上。公开路由加 `@Public()`，其余需要登录。`@Body({ schema })` 声明 Zod schema，不接受 `unknown`。
 - 实现一篇功能模块文档时，不修改 `src/app/http/**`、`src/app/auth/**`。
 - 文案放进该模块的 `i18n`，同时提供 `zh` 和 `en`。`DomainError` 和 DTO 的 `message` 使用文案键。`AllExceptionsFilter` 按 `Accept-Language` 翻译。成功响应的 `message: 'ok'` 保持原文。
 - 相对导入写到文件，并带 `.js` 后缀。没有 `@/` 别名。同一功能模块内部使用相对路径。不引用其他模块的 `infra`。
@@ -43,26 +43,26 @@
 
 目录和文件使用小写蛇形。类使用帕斯卡。函数和方法使用小驼峰。一个文件只导出一个模型、类型或枚举。
 
-| 种类     | 形式                                        | 例子                                      |
-| -------- | ------------------------------------------- | ----------------------------------------- |
-| 模块     | `*_module.ts`，类名 `名称Module`            | `security_module.ts`                      |
-| 用例     | `*_application.ts`，类名 `名称Application`  | `security_application.ts`                 |
-| 控制器   | `*_controller.ts`，类名 `名称Controller`    | `auth_controller.ts`                      |
-| 入参     | `*_dto.ts`，只放在 `presentation/dto`       | `login_dto.ts`                            |
-| 仓储实现 | `*_repository.ts`，放在 `infra/persistence` | `prisma_user_repository.ts`               |
-| 接口     | 抽象类。仓储文件 `i_` 前缀、类名 `I` 前缀   | `i_user_repository.ts`、`IUserRepository` |
-| 实体     | 业务名文件，类名不加 `Entity` 后缀          | `user.ts`、`project.ts`、`document.ts`    |
-| 值对象   | 业务名文件，类名不加 `Value` 后缀           | `project_name.ts`                         |
-| 读模型   | `*_read_model.ts`，类名 `*ReadModel`        | `user_profile_read_model.ts`              |
-| 结果     | `*_result.ts`，类名 `*Result`               | `login_result.ts`                         |
-| 事件     | `*_event.ts`，类名 `*Event`                 | `user_registered_event.ts`                |
-| 枚举     | `*_enum.ts`，类名 `*Enum`                   | `role_enum.ts`                            |
-| 文案     | `zh_cn.ts`、`en_us.ts`                      | `zh_cn.ts`                                |
-| 测试     | `__tests__/<subject>.test.ts`               | `__tests__/security_application.test.ts`  |
-| e2e      | `test/*.e2e-spec.ts`                        | `test/app.e2e-spec.ts`                    |
+| 种类     | 形式                                                   | 例子                                      |
+| -------- | ------------------------------------------------------ | ----------------------------------------- |
+| 模块     | `*_module.ts`，类名 `名称Module`                       | `security_module.ts`                      |
+| 用例     | `*_application.ts`，类名 `名称Application`             | `security_application.ts`                 |
+| 控制器   | `*_controller.ts`，类名 `名称Controller`               | `auth_controller.ts`                      |
+| 入参     | `*_dto.ts`，只放在 `presentation/dto`；导出 Zod schema | `login_dto.ts`                            |
+| 仓储实现 | `*_repository.ts`，放在 `infra/persistence`            | `prisma_user_repository.ts`               |
+| 接口     | 抽象类。仓储文件 `i_` 前缀、类名 `I` 前缀              | `i_user_repository.ts`、`IUserRepository` |
+| 实体     | 业务名文件，类名不加 `Entity` 后缀                     | `user.ts`、`project.ts`、`document.ts`    |
+| 值对象   | 业务名文件，类名不加 `Value` 后缀                      | `project_name.ts`                         |
+| 读模型   | `*_read_model.ts`，类名 `*ReadModel`                   | `user_profile_read_model.ts`              |
+| 结果     | `*_result.ts`，类名 `*Result`                          | `login_result.ts`                         |
+| 事件     | `*_event.ts`，类名 `*Event`                            | `user_registered_event.ts`                |
+| 枚举     | `*_enum.ts`，类名 `*Enum`                              | `role_enum.ts`                            |
+| 文案     | `zh_cn.ts`、`en_us.ts`                                 | `zh_cn.ts`                                |
+| 测试     | `__tests__/<subject>.test.ts`                          | `__tests__/security_application.test.ts`  |
+| e2e      | `test/*.e2e-spec.ts`                                   | `test/app.e2e-spec.ts`                    |
 
 ## 环境与依赖
 
-- 密钥只放在仓库根目录的 `.env`。`.env` 不提交。
+- 密钥只放在仓库根目录的 `.env`。`.env` 不提交。JWT 使用 `JWT_SECRET` / `JWT_REFRESH_SECRET` / `JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` / `JWT_ISSUER` / `JWT_AUDIENCE` / `JWT_ALGORITHM`。
 - 依赖和技术选型以 `rules/bq-tech-gates.md`、`scripts/tech-baseline.json` 和 `doc/框架/规范/技术选型/README.md` 为准。
 - 实现一篇功能模块文档时，不在 `package.json` 增加依赖；确需新增走技术选型门禁。

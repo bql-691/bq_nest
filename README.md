@@ -67,7 +67,7 @@ npm run start:dev
 
 ```text
 src/
-├── app/                  # 全库能力：认证入口、HTTP、i18n、Prisma
+├── app/                  # 全库能力：认证、配置、健康检查、HTTP、i18n、Prisma
 ├── features/<name>/      # 功能模块：domain/application/infra/presentation/i18n
 ├── shared/               # 跨模块契约、共享内核、端口
 ├── app_controller.ts
@@ -81,6 +81,17 @@ src/
 - `application`：Command、Query、ReadModel、Result 和 `*Application` 用例编排。
 - `infra`：仓储、ACL、加密、认证等端口实现。
 - `presentation`：Controller、DTO、请求解析。
+
+## 已内置
+
+- Zod 4 + `StandardSchemaValidationPipe` 校验请求。
+- `@nestjs/jwt` access token + refresh token rotation；Argon2id 口令哈希。
+- Prisma 7；开发 SQLite，生产 PostgreSQL。
+- `@nestjs/cache-manager` + Keyv；设置 `REDIS_URL` 后使用 Redis。
+- `@nestjs/terminus` 健康检查：`/health/live`、`/health/ready`。
+- `@nestjs/swagger` OpenAPI：`/docs`。
+- `@nestjs/throttler` 全局限流、helmet 安全头。
+- 环境变量由 Zod 在启动时校验。
 
 ## 规则与文档
 

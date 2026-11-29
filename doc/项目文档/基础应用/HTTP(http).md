@@ -13,13 +13,13 @@ HTTP 把 Nest 应用收成前端认得的响应：成功是 `{ code: 200, messag
 
 | 入口                  | 文件                                    | 定义                                                                       |
 | --------------------- | --------------------------------------- | -------------------------------------------------------------------------- |
-| `configureApp(app)`   | `src/app/http/configure_app.ts`         | 打开 CORS，挂上校验和响应拦截器                                            |
+| `configureApp(app)`   | `src/app/http/configure_app.ts`         | 打开 helmet、CORS、Swagger、Zod 校验和响应拦截器                           |
 | `ResponseInterceptor` | `src/app/http/response_interceptor.ts`  | 把控制器的返回值包进 `code`、`message`、`data`                             |
 | `AllExceptionsFilter` | `src/app/http/all_exceptions_filter.ts` | 把 `DomainError` 和 `HttpException` 写成同一形状。其余异常记日志并返回 500 |
 
-`configureApp` 的 `ValidationPipe` 使用 `whitelist` 和 `transform`。没有写在 DTO 上的字段会被去掉。不开启 `forbidNonWhitelisted`，因此登录报文里多出来的字段不会变成 400。
+`configureApp` 使用 `StandardSchemaValidationPipe` 执行 Zod schema。Zod 默认去掉未声明的字段；校验失败由 `BadRequestException` 交给统一过滤器。
 
-CORS 读取 `CORS_ORIGIN`。多个来源用逗号分隔。
+CORS 读取 `CORS_ORIGIN`。多个来源用逗号分隔。`helmet` 先挂安全头。Swagger 在 `/docs` 输出 OpenAPI，不参与业务路由。
 
 `ResponseInterceptor` 若发现返回值已经带有数字 `code` 和 `data`，就原样送出。成功报文里的 `message: 'ok'` 保持原文。
 
@@ -30,9 +30,7 @@ CORS 读取 `CORS_ORIGIN`。多个来源用逗号分隔。
 `main.ts` 在监听之前调用一次：
 
 ```ts
-const app = await NestFactory.create(AppModule, {
-  instrument: ObserveInstrument,
-});
+const app = await NestFactory.create(AppModule);
 configureApp(app);
 ```
 
@@ -61,4 +59,4 @@ sequenceDiagram
 
 控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message: 'ok', data }`。`data` 为空时写成 `null`。
 
-异常不走这条成功路径。`DomainError` 使用 `statusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
+异常不走这条成功路径。`DomainError` 使用 `statusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。

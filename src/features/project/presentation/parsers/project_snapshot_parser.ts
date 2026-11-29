@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import type { Actor } from '../../../../shared/contracts/actor.js';
 import { DomainError } from '../../../../shared/domain/domain_error.js';
 import { SaveProjectCommand } from '../../application/commands/save_project_command.js';
@@ -10,13 +11,17 @@ import { RectShape } from '../../domain/entities/rect_shape.js';
 import { ProjectId } from '../../domain/values/project_id.js';
 import { ProjectName } from '../../domain/values/project_name.js';
 import { ShapeId } from '../../domain/values/shape_id.js';
-import type { LineShapeDto } from '../dto/line_shape_dto.js';
-import type { RectShapeDto } from '../dto/rect_shape_dto.js';
-import type { SaveProjectDto } from '../dto/save_project_dto.js';
+import { LineShapeDto } from '../dto/line_shape_dto.js';
+import { RectShapeDto } from '../dto/rect_shape_dto.js';
+import { SaveProjectDto } from '../dto/save_project_dto.js';
+
+type SaveProjectPayload = z.infer<typeof SaveProjectDto>;
+type LineShapePayload = z.infer<typeof LineShapeDto>;
+type RectShapePayload = z.infer<typeof RectShapeDto>;
 
 @Injectable()
 export class ProjectSnapshotParser {
-  toSaveCommand(pathId: string, dto: SaveProjectDto, actor: Actor): SaveProjectCommand {
+  toSaveCommand(pathId: string, dto: SaveProjectPayload, actor: Actor): SaveProjectCommand {
     if (dto.id !== undefined && dto.id !== pathId) {
       throw new DomainError('validation', 'project.err_invalid');
     }
@@ -43,7 +48,7 @@ export class ProjectSnapshotParser {
   }
 }
 
-function toShape(shape: LineShapeDto | RectShapeDto): LineShape | RectShape {
+function toShape(shape: LineShapePayload | RectShapePayload): LineShape | RectShape {
   if (shape.type === 'project/RectShape') {
     return RectShape.create({
       id: ShapeId.create(shape.id),

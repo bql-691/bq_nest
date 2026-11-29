@@ -38,6 +38,7 @@ describe('auth and projects (e2e)', () => {
 
   beforeEach(async () => {
     const prisma = app.get(PrismaService);
+    await prisma.refreshToken.deleteMany();
     await prisma.project.deleteMany();
     await prisma.user.deleteMany();
   });
@@ -48,6 +49,10 @@ describe('auth and projects (e2e)', () => {
 
   it('registers, logs in, and saves a project snapshot', async () => {
     const server = app.getHttpServer();
+
+    await request(server).get('/health/live').expect(200);
+    await request(server).get('/health/ready').expect(200);
+    await request(server).get('/docs').expect(200);
 
     await request(server)
       .post('/auth/register')
@@ -66,7 +71,8 @@ describe('auth and projects (e2e)', () => {
       code: 200,
       data: { user: { username: 'ada', roles: ['user'] } },
     });
-    const token = login.body.data.token as string;
+    const token = login.body.data.accessToken as string;
+    const refreshToken = login.body.data.refreshToken as string;
 
     const saved = await request(server)
       .put('/projects/p1')
@@ -93,6 +99,14 @@ describe('auth and projects (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(loaded.body.data.document).toEqual(snapshot.document);
+
+    const refreshed = await request(server)
+      .post('/auth/refresh')
+      .send({ refreshToken })
+      .expect(200);
+    expect(refreshed.body.data.accessToken).toBeTruthy();
+    expect(refreshed.body.data.refreshToken).not.toBe(refreshToken);
+    await request(server).post('/auth/refresh').send({ refreshToken }).expect(401);
 
     const repository = new PrismaProjectRepository(app.get(PrismaService));
     const stale = await repository.get('p1');

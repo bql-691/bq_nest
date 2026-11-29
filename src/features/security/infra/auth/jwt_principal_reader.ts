@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import type { Algorithm } from 'jsonwebtoken';
 import type { Request } from 'express';
 import { IPrincipalReader } from '../../../../app/auth/i_principal_reader.js';
 import { Actor } from '../../../../shared/contracts/actor.js';
@@ -8,15 +10,24 @@ import { IUserRepository } from '../../domain/i_infra/repositories/i_user_reposi
 
 type AccessTokenPayload = {
   sub?: string;
+  typ?: string;
 };
 
 @Injectable()
 export class JwtPrincipalReader extends IPrincipalReader {
+  private readonly issuer: string;
+  private readonly audience: string;
+  private readonly algorithm: Algorithm;
+
   constructor(
     private jwtService: JwtService,
     private userRepository: IUserRepository,
+    config: ConfigService,
   ) {
     super();
+    this.issuer = config.get<string>('JWT_ISSUER') ?? 'bq_nest';
+    this.audience = config.get<string>('JWT_AUDIENCE') ?? 'bq_nest';
+    this.algorithm = (config.get<string>('JWT_ALGORITHM') ?? 'HS256') as Algorithm;
   }
 
   async resolve(request: Request): Promise<Actor> {
@@ -30,12 +41,18 @@ export class JwtPrincipalReader extends IPrincipalReader {
 
     let payload: AccessTokenPayload;
     try {
-      payload = await this.jwtService.verifyAsync<AccessTokenPayload>(token);
+      payload = await this.jwtService.verifyAsync<AccessTokenPayload>(token, {
+        issuer: this.issuer,
+        audience: this.audience,
+        algorithms: [this.algorithm],
+      });
     } catch {
       throw new DomainError('unauthenticated', 'security.err_session_expired');
     }
 
-    if (!payload.sub) throw new DomainError('unauthenticated', 'security.err_session_expired');
+    if (payload.typ !== 'access' || !payload.sub) {
+      throw new DomainError('unauthenticated', 'security.err_session_expired');
+    }
     const user = await this.userRepository.findById(payload.sub);
     if (!user) throw new DomainError('unauthenticated', 'security.err_session_expired');
 

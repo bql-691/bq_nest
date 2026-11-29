@@ -1,40 +1,37 @@
-import 'reflect-metadata';
-
 import { Actor } from '../../../../shared/contracts/actor.js';
-import { DocumentDto } from '../dto/document_dto.js';
-import { LineShapeDto } from '../dto/line_shape_dto.js';
-import { RectShapeDto } from '../dto/rect_shape_dto.js';
 import { SaveProjectDto } from '../dto/save_project_dto.js';
+import type { z } from 'zod';
 import { ProjectSnapshotParser } from '../parsers/project_snapshot_parser.js';
 
-function dto(): SaveProjectDto {
-  const line = Object.assign(new LineShapeDto(), {
-    type: 'project/LineShape',
-    id: 'l1',
-    x1: 0,
-    y1: 0,
-    x2: 8,
-    y2: 4,
-  });
-  const rect = Object.assign(new RectShapeDto(), {
-    type: 'project/RectShape',
-    id: 'r1',
-    x: 1,
-    y: 2,
-    width: 30,
-    height: 40,
-  });
-  const document = Object.assign(new DocumentDto(), {
-    type: 'project/Document',
-    shapes: [line, rect],
-  });
-  return Object.assign(new SaveProjectDto(), {
-    type: 'project/Project',
+type SaveProjectPayload = z.infer<typeof SaveProjectDto>;
+
+function dto(): SaveProjectPayload {
+  return {
     id: 'p1',
     name: '  Canvas  ',
     updatedAt: 10,
-    document,
-  });
+    document: {
+      type: 'project/Document',
+      shapes: [
+        {
+          type: 'project/LineShape',
+          id: 'l1',
+          x1: 0,
+          y1: 0,
+          x2: 8,
+          y2: 4,
+        },
+        {
+          type: 'project/RectShape',
+          id: 'r1',
+          x: 1,
+          y: 2,
+          width: 30,
+          height: 40,
+        },
+      ],
+    },
+  };
 }
 
 describe('ProjectSnapshotParser', () => {
@@ -64,10 +61,10 @@ describe('ProjectSnapshotParser', () => {
   });
 
   it('defaults a missing document to an empty document', () => {
-    const input = Object.assign(new SaveProjectDto(), {
+    const input: SaveProjectPayload = {
       id: 'p1',
       name: 'Canvas',
-    });
+    };
 
     expect(parser.toSaveCommand('p1', input, actor).document.shapes).toEqual([]);
   });

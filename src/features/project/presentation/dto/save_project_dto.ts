@@ -1,22 +1,9 @@
-import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, MinLength, ValidateNested } from 'class-validator';
+import { z } from 'zod';
 import { DocumentDto } from './document_dto.js';
 
-export class SaveProjectDto {
-  @IsOptional()
-  @IsString()
-  id?: string;
-
-  @IsString()
-  @MinLength(1)
-  name!: string;
-
-  @IsOptional()
-  @IsNumber()
-  updatedAt?: number;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => DocumentDto)
-  document?: DocumentDto;
-}
+export const SaveProjectDto = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1),
+  updatedAt: z.number().optional(),
+  document: DocumentDto.optional(),
+});

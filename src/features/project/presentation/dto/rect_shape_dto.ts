@@ -1,22 +1,10 @@
-import { Equals, IsNumber, IsString, MinLength } from 'class-validator';
+import { z } from 'zod';
 
-export class RectShapeDto {
-  @Equals('project/RectShape')
-  type = 'project/RectShape' as const;
-
-  @IsString()
-  @MinLength(1)
-  id!: string;
-
-  @IsNumber()
-  x!: number;
-
-  @IsNumber()
-  y!: number;
-
-  @IsNumber()
-  width!: number;
-
-  @IsNumber()
-  height!: number;
-}
+export const RectShapeDto = z.object({
+  type: z.literal('project/RectShape'),
+  id: z.string().min(1),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+});

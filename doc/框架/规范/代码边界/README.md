@@ -14,7 +14,7 @@
 ## 总则
 
 - 白名单外的目录/文件不得新建。
-- `domain` 不依赖 Nest、Prisma、class-validator、class-transformer。
+- `domain` 不依赖 Nest、Prisma、Zod、class-validator、class-transformer。
 - `application` 不依赖 `infra`，不出现 HTTP 装饰器和 Prisma。
 - `presentation` 不依赖 `infra`。
 - 模块只导出跨模块契约，不导出仓储。

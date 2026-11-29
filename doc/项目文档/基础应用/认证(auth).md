@@ -18,14 +18,14 @@
 
 ## 使用示例
 
-注册和登录是公开路由。文件：`src/features/security/presentation/auth_controller.ts`。
+注册、登录、刷新、登出是公开路由。文件：`src/features/security/presentation/auth_controller.ts`。
 
 ```ts
 @Public()
 @Post('login')
 @HttpCode(HttpStatus.OK)
-login(@Body() dto: LoginDto) {
-  return this.application.login(dto);
+login(@Body({ schema: LoginDto }) dto: z.infer<typeof LoginDto>) {
+  return this.securityApplication.login(new LoginCommand(dto.username, dto.password));
 }
 ```
 
@@ -38,7 +38,7 @@ list(@CurrentUser() actor: Actor) {
 }
 ```
 
-`GET /health` 同样标了 `@Public()`。文件：`src/app_controller.ts`。
+`GET /health/live` 和 `GET /health/ready` 同样标了 `@Public()`。文件：`src/app/health/health_controller.ts`。
 
 ## 时序
 
@@ -54,4 +54,4 @@ sequenceDiagram
 
 `CurrentUser` 读取本次请求上的 `request.user`。它已经是 `Actor` 时，把这个对象交给控制器参数。请求上没有 `user` 时抛出 `DomainError('unauthenticated', ...)`，过滤器映射为 401，消息是「未登录」。
 
-`Public` 只写入元数据 `IS_PUBLIC`，不读取凭证。`AuthGuard` 识别这个标记，并把凭证解析交给 `JwtPrincipalReader`。详见 [安全模块](<../功能模块/安全模块/安全模块(security).md>)。
+`Public` 只写入元数据 `IS_PUBLIC`，不读取凭证。`AuthGuard` 识别这个标记，并把凭证解析交给 `JwtPrincipalReader`。access token 只用于 Bearer；refresh token 只用于 `/auth/refresh` 和 `/auth/logout`。详见 [安全模块](<../功能模块/安全模块/安全模块(security).md>)。

@@ -6,8 +6,8 @@ const baseline = JSON.parse(fs.readFileSync('scripts/tech-baseline.json', 'utf8'
 const version = fs.existsSync('VERSION') ? fs.readFileSync('VERSION', 'utf8').trim() : '';
 const violations = [];
 
-const runtime = new Set(baseline.runtime);
-const dev = new Set(baseline.dev);
+const runtime = new Set([...baseline.runtime, ...baseline.optionalRuntime]);
+const dev = new Set([...baseline.dev, ...baseline.optionalDev]);
 const forbidden = new Set(baseline.forbidden);
 
 for (const name of Object.keys(pkg.dependencies ?? {})) {
@@ -41,4 +41,6 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('tech ok (baseline, forbidden libs, dotenv, version)');
+console.log(
+  `tech ok (${runtime.size} runtime, ${dev.size} dev, ${baseline.optionalRuntime.length + baseline.optionalDev.length} opt-in, ${forbidden.size} forbidden)`,
+);
