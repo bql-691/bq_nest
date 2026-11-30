@@ -1,4 +1,3 @@
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import type { DomainEvent } from '../../../../shared/domain/domain_event.js';
 import { IEventBus } from '../../../../shared/ports/i_event_bus.js';
 import { SaveProjectCommand } from '../commands/save_project_command.js';
@@ -98,7 +97,7 @@ describe('ProjectApplication', () => {
     await expect(
       application.get(new GetProjectQuery(ProjectId.create('p1'), 'stranger', false)),
     ).rejects.toMatchObject({
-      code: BusinessErrorEnum.ProjectNotFound,
+      messageKey: 'project.err_not_found',
     });
   });
 

@@ -5,8 +5,7 @@ import type { Algorithm } from 'jsonwebtoken';
 import type { Request } from 'express';
 import { IPrincipalReader } from '../../../../app/auth/i_principal_reader.js';
 import { Actor } from '../../../../shared/contracts/actor.js';
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { IUserRepository } from '../../domain/i_infra/repositories/i_user_repository.js';
 
 type AccessTokenPayload = {
@@ -34,11 +33,11 @@ export class JwtPrincipalReader extends IPrincipalReader {
   async resolve(request: Request): Promise<Actor> {
     const header = request.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
-      throw new BusinessError(BusinessErrorEnum.SecurityUnauthenticated);
+      throw AppError.unauthorized('security.err_unauthenticated');
     }
 
     const token = header.slice('Bearer '.length).trim();
-    if (!token) throw new BusinessError(BusinessErrorEnum.SecurityUnauthenticated);
+    if (!token) throw AppError.unauthorized('security.err_unauthenticated');
 
     let payload: AccessTokenPayload;
     try {
@@ -48,14 +47,14 @@ export class JwtPrincipalReader extends IPrincipalReader {
         algorithms: [this.algorithm],
       });
     } catch {
-      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+      throw AppError.unauthorized('security.err_session_expired');
     }
 
     if (payload.typ !== 'access' || !payload.sub) {
-      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+      throw AppError.unauthorized('security.err_session_expired');
     }
     const user = await this.userRepository.findById(payload.sub);
-    if (!user) throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+    if (!user) throw AppError.unauthorized('security.err_session_expired');
 
     return new Actor(
       user.id,

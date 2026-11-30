@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { BusinessError } from '../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../shared/domain/app_error.js';
 import { IEventBus } from '../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../domain/entities/refresh_token.js';
 import { User } from '../domain/entities/user.js';
@@ -35,11 +34,11 @@ export class SecurityApplication {
     const username = Username.create(command.username);
     PasswordPolicy.assertValid(command.password);
     if (command.password !== command.confirmPassword) {
-      throw new BusinessError(BusinessErrorEnum.SecurityPasswordMismatch);
+      throw AppError.unprocessable('security.err_password_mismatch');
     }
 
     const existing = await this.userRepository.findByUsername(username.value);
-    if (existing) throw new BusinessError(BusinessErrorEnum.SecurityUsernameExists);
+    if (existing) throw AppError.conflict('security.err_username_exists');
 
     const passwordHash = await this.passwordHasher.hash(command.password);
     const user = User.register({
@@ -61,7 +60,7 @@ export class SecurityApplication {
       user !== null &&
       (await this.passwordHasher.verify(command.password, user.passwordHashValue.value));
     if (!user || !matched) {
-      throw new BusinessError(BusinessErrorEnum.SecurityInvalidCredentials);
+      throw AppError.unauthorized('security.err_invalid_credentials');
     }
 
     const tokens = await this.tokenIssuer.issue(user);
@@ -84,15 +83,15 @@ export class SecurityApplication {
     const payload = await this.tokenIssuer.verifyRefresh(command.refreshToken);
     const stored = await this.refreshTokenRepository.findById(payload.tokenId);
     if (!stored || stored.userId !== payload.userId || !stored.isActive(Date.now())) {
-      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+      throw AppError.unauthorized('security.err_session_expired');
     }
 
     const user = await this.userRepository.findById(payload.userId);
-    if (!user) throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+    if (!user) throw AppError.unauthorized('security.err_session_expired');
 
     const tokens = await this.tokenIssuer.issue(user);
     const revoked = await this.refreshTokenRepository.revoke(stored.id, tokens.refreshTokenId);
-    if (!revoked) throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+    if (!revoked) throw AppError.unauthorized('security.err_session_expired');
     await this.refreshTokenRepository.save(
       RefreshToken.issue({
         id: tokens.refreshTokenId,
@@ -119,7 +118,7 @@ export class SecurityApplication {
 
   async me(query: GetUserProfileQuery): Promise<UserProfileReadModel> {
     const user = await this.userRepository.findById(query.actorId);
-    if (!user) throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
+    if (!user) throw AppError.unauthorized('security.err_session_expired');
     return UserProfileReadModel.fromEntity(user);
   }
 }

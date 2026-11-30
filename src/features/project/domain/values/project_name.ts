@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 
 export class ProjectName {
   private constructor(readonly value: string) {}
@@ -7,7 +6,7 @@ export class ProjectName {
   static create(raw: string): ProjectName {
     const value = raw.trim();
     if (value.length === 0) {
-      throw new BusinessError(BusinessErrorEnum.ProjectNameEmpty);
+      throw AppError.unprocessable('project.err_name_empty');
     }
     return new ProjectName(value);
   }

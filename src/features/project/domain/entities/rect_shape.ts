@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { ShapeId } from '../values/shape_id.js';
 
 export class RectShape {
@@ -20,11 +19,11 @@ export class RectShape {
   }): RectShape {
     for (const value of [input.x, input.y, input.width, input.height]) {
       if (!Number.isFinite(value)) {
-        throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
+        throw AppError.unprocessable('project.err_invalid');
       }
     }
     if (input.width <= 0 || input.height <= 0) {
-      throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
+      throw AppError.unprocessable('project.err_invalid');
     }
     return new RectShape(input.id, input.x, input.y, input.width, input.height);
   }

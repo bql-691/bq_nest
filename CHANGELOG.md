@@ -3,7 +3,7 @@
 ## 0.1.0 - 2026-11-29
 
 - 领域/应用/基础设施/命名向 `bq_react` 的 80/20 约定对齐。
-- 业务错误改为 `BusinessError` + `BusinessErrorEnum`；系统错误独立为 `SystemError`；HTTP 异常由传输层过滤器处理。
+- 错误模型改为单一 `AppError(status, messageKey, details)` + 一个 `AppExceptionFilter`。
 - security：`User` 聚合、`Username` / `PasswordHash` / `Roles` 值对象、`PasswordPolicy`、`UserRegisteredEvent`。
 - project：`Project` 聚合、`Document` / `LineShape` / `RectShape` 值对象、`ProjectAccessPolicy`、领域事件。
 - project 应用层增加 Command / Query / ReadModel / Result，DTO + Parser 收口请求。
@@ -25,10 +25,10 @@
 - 新增 `@nestjs/terminus` 健康检查、`@nestjs/schedule`、`@nestjs/swagger`、`@nestjs/throttler`、helmet 和 Zod 环境变量校验。
 - Swagger 补 `@ApiTags` / `@ApiOperation` / `@ApiBearerAuth`；登录、注册限流 5 次/分钟，refresh/logout 20 次/分钟。
 - 框架层文案国际化：成功响应、内置 HTTP 异常、Swagger 操作说明统一走中英文 key；Swagger 提供 `/docs/zh`、`/docs/en`。
-- 错误模型拆为 `BusinessError`、`SystemError`、Nest `HttpException` 三层，分别由业务、系统、HTTP、未知四个过滤器处理。
+- 删除错误枚举、错误目录和分层过滤器；错误模型收敛为 `AppError` + `AppExceptionFilter`，响应保持 `{ code, message, data }`。
 - `common` 文案补 HTTP 状态和 API 操作说明；`I18n.has` 用于判断文案 key；框架异常不再输出 Nest 默认英文句子。
 - 移除旧 `GET /health` 静态端点和 `AppController`；健康检查只保留 `/health/live`、`/health/ready`。
-- 业务错误目录按 code 提供 HTTP 状态和文案 key；业务不变量用 422，冲突用 409；响应增加稳定 `error` 码。
+- 业务不变量用 422，冲突用 409；状态由 `AppError` 工厂直接表达。
 - `tech-baseline` 区分 runtime/dev/opt-in/forbidden；`@nestjs/authentication`、`@nestjs/authorization`、`@nestjs/mail`、`@nestjs/storage`、`@nestjs/resilience`、`@nestjs/idempotency`、`@nestjs/observe` 作为 opt-in。
 
 ## 0.0.1

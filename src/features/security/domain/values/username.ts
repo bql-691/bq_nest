@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 
 export class Username {
   private constructor(readonly value: string) {}
@@ -7,7 +6,7 @@ export class Username {
   static create(raw: string): Username {
     const value = raw.trim();
     if (value.length < 3) {
-      throw new BusinessError(BusinessErrorEnum.SecurityUsernameTooShort);
+      throw AppError.unprocessable('security.err_username_length');
     }
     return new Username(value);
   }

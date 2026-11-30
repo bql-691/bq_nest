@@ -125,8 +125,8 @@ for (const file of walk(path.join(root, 'src'))) {
     }
   }
 
-  if (/\bnew (?:BusinessError|SystemError)\(\s*\d/.test(text)) {
-    add(relative, 'business-error-http-status');
+  if (!relative.endsWith('shared/domain/app_error.ts') && /\bnew AppError\(\s*\d/.test(text)) {
+    add(relative, 'app-error-http-status');
   }
 
   if (relative.endsWith('_module.ts') && /exports:\s*\[[^\]]*I[A-Za-z0-9]*Repository/.test(text)) {

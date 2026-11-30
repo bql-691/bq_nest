@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import type { Actor } from '../../../../shared/contracts/actor.js';
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { SaveProjectCommand } from '../../application/commands/save_project_command.js';
 import { GetProjectQuery } from '../../application/queries/get_project_query.js';
 import { ListProjectsQuery } from '../../application/queries/list_projects_query.js';
@@ -24,7 +23,7 @@ type RectShapePayload = z.infer<typeof RectShapeDto>;
 export class ProjectSnapshotParser {
   toSaveCommand(pathId: string, dto: SaveProjectPayload, actor: Actor): SaveProjectCommand {
     if (dto.id !== undefined && dto.id !== pathId) {
-      throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
+      throw AppError.unprocessable('project.err_invalid');
     }
 
     return new SaveProjectCommand(

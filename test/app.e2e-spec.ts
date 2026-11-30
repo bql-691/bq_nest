@@ -1,4 +1,3 @@
-import { BusinessErrorEnum } from '../src/shared/domain/business_error_enum.js';
 import { execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { INestApplication } from '@nestjs/common';
@@ -126,7 +125,7 @@ describe('auth and projects (e2e)', () => {
       data: { version: { increment: 1 } },
     });
     await expect(repository.save(stale!)).rejects.toMatchObject({
-      code: BusinessErrorEnum.ProjectVersionConflict,
+      messageKey: 'project.err_version_conflict',
     });
   });
 
@@ -138,12 +137,11 @@ describe('auth and projects (e2e)', () => {
 
     expect(response.body).toMatchObject({
       code: 422,
-      error: 'security.password_mismatch',
       message: '两次输入的密码不一致',
     });
   });
 
-  it('returns 400 with a stable HTTP error for schema validation', async () => {
+  it('returns 400 for schema validation', async () => {
     const response = await request(app.getHttpServer())
       .post('/auth/login')
       .send({ username: 'a', password: 'secret1' })
@@ -151,7 +149,6 @@ describe('auth and projects (e2e)', () => {
 
     expect(response.body).toMatchObject({
       code: 400,
-      error: 'http.bad_request',
       message: '用户名长度不能少于 3 位',
     });
   });
@@ -160,7 +157,6 @@ describe('auth and projects (e2e)', () => {
     const zh = await request(app.getHttpServer()).get('/missing-route').expect(404);
     expect(zh.body).toMatchObject({
       code: 404,
-      error: 'http.not_found',
       message: '资源不存在',
     });
 
@@ -170,7 +166,6 @@ describe('auth and projects (e2e)', () => {
       .expect(404);
     expect(en.body).toMatchObject({
       code: 404,
-      error: 'http.not_found',
       message: 'Resource not found',
     });
   });
@@ -183,7 +178,6 @@ describe('auth and projects (e2e)', () => {
 
     expect(response.body).toEqual({
       code: 401,
-      error: 'security.invalid_credentials',
       message: '用户名或密码错误',
       data: null,
     });

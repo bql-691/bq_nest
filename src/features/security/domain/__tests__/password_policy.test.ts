@@ -1,4 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { PasswordPolicy } from '../services/policies/password_policy.js';
 
 describe('PasswordPolicy', () => {
@@ -7,6 +7,6 @@ describe('PasswordPolicy', () => {
   });
 
   it('rejects a password shorter than 6 characters', () => {
-    expect(() => PasswordPolicy.assertValid('short')).toThrow(BusinessError);
+    expect(() => PasswordPolicy.assertValid('short')).toThrow(AppError);
   });
 });

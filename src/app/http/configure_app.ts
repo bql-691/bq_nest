@@ -5,10 +5,7 @@ import {
 } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import helmet from 'helmet';
-import { BusinessExceptionFilter } from './business_exception_filter.js';
-import { HttpExceptionFilter } from './http_exception_filter.js';
-import { SystemExceptionFilter } from './system_exception_filter.js';
-import { UnknownExceptionFilter } from './unknown_exception_filter.js';
+import { AppExceptionFilter } from './app_exception_filter.js';
 import { I18n } from '../i18n/i18n.js';
 import type { Language } from '../i18n/language.type.js';
 import { ResponseInterceptor } from './response_interceptor.js';
@@ -35,13 +32,7 @@ export function configureApp(app: INestApplication): void {
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   const i18n = app.get(I18n);
-  // Nest reverses global filters. Register the fallback first so specific handlers win.
-  app.useGlobalFilters(
-    new UnknownExceptionFilter(i18n),
-    new HttpExceptionFilter(i18n),
-    new SystemExceptionFilter(i18n),
-    new BusinessExceptionFilter(i18n),
-  );
+  app.useGlobalFilters(new AppExceptionFilter(i18n));
   SwaggerModule.setup('docs', app, localizeDocument(document, i18n, 'zh'));
   SwaggerModule.setup('docs/zh', app, localizeDocument(document, i18n, 'zh'));
   SwaggerModule.setup('docs/en', app, localizeDocument(document, i18n, 'en'));

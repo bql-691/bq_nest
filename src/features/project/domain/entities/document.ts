@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import type { Shape } from './shape.type.js';
 
 export class Document {
@@ -14,7 +13,7 @@ export class Document {
     for (const shape of shapes) {
       const id = shape.id.value;
       if (ids.has(id)) {
-        throw new BusinessError(BusinessErrorEnum.ProjectShapeDuplicate);
+        throw AppError.unprocessable('project.err_shape_duplicate');
       }
       ids.add(id);
     }

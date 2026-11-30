@@ -21,7 +21,7 @@
 
 登录返回 `LoginResult`，其中 `accessToken`、`refreshToken` 是凭证，`user` 的类型是 `UserProfileReadModel`。`passwordHash` 不出现在这个结果里。
 
-用例失败时抛 `BusinessError(BusinessErrorEnum.X)`。用例不组装 `{ code, error, message, data }`。
+用例失败时抛 `AppError.notFound('...')`。用例不组装 `{ code, message, data }`。
 
 ## 注入与入口
 
@@ -36,7 +36,7 @@
 
 - 路由写在本模块 Controller 上。公开路由加 `@Public()`，其余需要登录。`@Body({ schema })` 声明 Zod schema，不接受 `unknown`。
 - 实现一篇功能模块文档时，不修改 `src/app/http/**`、`src/app/auth/**`。
-- 文案放进该模块的 `i18n`，同时提供 `zh` 和 `en`。`BusinessError` 和 DTO 的 `message` 使用文案键。异常过滤器按 `Accept-Language` 翻译。成功响应用 `common.ok`；内置 HTTP 异常和 Swagger 操作说明也用文案 key。
+- 文案放进该模块的 `i18n`，同时提供 `zh` 和 `en`。`AppError` 和 DTO 的 `message` 使用文案键。异常过滤器按 `Accept-Language` 翻译。成功响应用 `common.ok`；内置 HTTP 异常和 Swagger 操作说明也用文案 key。
 - 相对导入写到文件，并带 `.js` 后缀。没有 `@/` 别名。同一功能模块内部使用相对路径。不引用其他模块的 `infra`。
 
 ## 命名

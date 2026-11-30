@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../app/prisma/prisma_service.js';
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { User } from '../../domain/entities/user.js';
 import { IUserRepository } from '../../domain/i_infra/repositories/i_user_repository.js';
 
@@ -40,7 +39,7 @@ export class PrismaUserRepository extends IUserRepository {
       });
     } catch (error) {
       if (isUniqueConflict(error)) {
-        throw new BusinessError(BusinessErrorEnum.SecurityUsernameExists);
+        throw AppError.conflict('security.err_username_exists');
       }
       throw error;
     }

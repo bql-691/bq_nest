@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 
 export class Roles {
   private constructor(readonly values: readonly string[]) {}
@@ -7,7 +6,7 @@ export class Roles {
   static create(raw: readonly string[] = ['user']): Roles {
     const values = [...new Set(raw.map((value) => value.trim()).filter(Boolean))];
     if (values.length === 0) {
-      throw new BusinessError(BusinessErrorEnum.SecurityRoleEmpty);
+      throw AppError.unprocessable('security.err_role_empty');
     }
     return new Roles(values);
   }

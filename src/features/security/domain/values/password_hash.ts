@@ -1,12 +1,11 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 
 export class PasswordHash {
   private constructor(readonly value: string) {}
 
   static create(raw: string): PasswordHash {
     if (raw.length === 0) {
-      throw new BusinessError(BusinessErrorEnum.SecurityPasswordTooShort);
+      throw AppError.unprocessable('security.err_password_length');
     }
     return new PasswordHash(raw);
   }

@@ -1,5 +1,4 @@
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 
 export class ProjectId {
   private constructor(readonly value: string) {}
@@ -7,7 +6,7 @@ export class ProjectId {
   static create(raw: string): ProjectId {
     const value = raw.trim();
     if (value.length === 0) {
-      throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
+      throw AppError.unprocessable('project.err_invalid');
     }
     return new ProjectId(value);
   }

@@ -1,6 +1,5 @@
 import type { DomainEvent } from '../../../../shared/domain/domain_event.js';
-import { BusinessError } from '../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../shared/domain/app_error.js';
 import { IEventBus } from '../../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../../domain/entities/refresh_token.js';
 import { User } from '../../domain/entities/user.js';
@@ -162,7 +161,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.refresh(new RefreshTokenCommand(login.refreshToken)),
     ).rejects.toMatchObject({
-      code: BusinessErrorEnum.SecuritySessionExpired,
+      messageKey: 'security.err_session_expired',
     });
   });
 
@@ -177,7 +176,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.register(new RegisterUserCommand('ada', 'secret1', 'secret2')),
     ).rejects.toMatchObject({
-      code: BusinessErrorEnum.SecurityPasswordMismatch,
+      messageKey: 'security.err_password_mismatch',
     });
   });
 
@@ -192,7 +191,7 @@ describe('SecurityApplication', () => {
     await application.register(new RegisterUserCommand('ada', 'secret1', 'secret1'));
     await expect(
       application.register(new RegisterUserCommand('ada', 'secret1', 'secret1')),
-    ).rejects.toBeInstanceOf(BusinessError);
+    ).rejects.toBeInstanceOf(AppError);
   });
 
   it('hides whether the username exists when the password is wrong', async () => {
@@ -215,10 +214,10 @@ describe('SecurityApplication', () => {
     );
 
     await expect(application.login(new LoginCommand('ada', 'nope'))).rejects.toMatchObject({
-      code: BusinessErrorEnum.SecurityInvalidCredentials,
+      messageKey: 'security.err_invalid_credentials',
     });
     await expect(application.login(new LoginCommand('missing', 'secret1'))).rejects.toMatchObject({
-      code: BusinessErrorEnum.SecurityInvalidCredentials,
+      messageKey: 'security.err_invalid_credentials',
     });
   });
 

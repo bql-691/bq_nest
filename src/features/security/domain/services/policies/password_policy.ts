@@ -1,10 +1,9 @@
-import { BusinessError } from '../../../../../shared/domain/business_error.js';
-import { BusinessErrorEnum } from '../../../../../shared/domain/business_error_enum.js';
+import { AppError } from '../../../../../shared/domain/app_error.js';
 
 export class PasswordPolicy {
   static assertValid(password: string): void {
     if (password.length < 6) {
-      throw new BusinessError(BusinessErrorEnum.SecurityPasswordTooShort);
+      throw AppError.unprocessable('security.err_password_length');
     }
   }
 }
