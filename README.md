@@ -70,7 +70,6 @@ src/
 ├── app/                  # 全库能力：认证、配置、健康检查、HTTP、i18n、Prisma
 ├── features/<name>/      # 功能模块：domain/application/infra/presentation/i18n
 ├── shared/               # 跨模块契约、共享内核、端口
-├── app_controller.ts
 ├── app_module.ts
 └── main.ts
 ```

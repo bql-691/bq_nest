@@ -24,6 +24,7 @@
 - 缓存改为 **`@nestjs/cache-manager` + Keyv**；默认内存，`REDIS_URL` 配置后使用 `@keyv/redis`；ioredis 只留给队列/锁。
 - 新增 `@nestjs/terminus` 健康检查、`@nestjs/schedule`、`@nestjs/swagger`、`@nestjs/throttler`、helmet 和 Zod 环境变量校验。
 - Swagger 补 `@ApiTags` / `@ApiOperation` / `@ApiBearerAuth`；登录、注册限流 5 次/分钟，refresh/logout 20 次/分钟。
+- 移除旧 `GET /health` 静态端点和 `AppController`；健康检查只保留 `/health/live`、`/health/ready`。
 - `tech-baseline` 区分 runtime/dev/opt-in/forbidden；`@nestjs/authentication`、`@nestjs/authorization`、`@nestjs/mail`、`@nestjs/storage`、`@nestjs/resilience`、`@nestjs/idempotency`、`@nestjs/observe` 作为 opt-in。
 
 ## 0.0.1

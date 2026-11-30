@@ -27,9 +27,9 @@ import { AuthController } from './presentation/auth_controller.js';
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: (config.get<string>('JWT_ACCESS_EXPIRES_IN') ??
-            config.get<string>('JWT_EXPIRES_IN') ??
-            '15m') as NonNullable<SignOptions['expiresIn']>,
+          expiresIn: (config.get<string>('JWT_ACCESS_EXPIRES_IN') ?? '15m') as NonNullable<
+            SignOptions['expiresIn']
+          >,
           issuer: config.get<string>('JWT_ISSUER') ?? 'bq_nest',
           audience: config.get<string>('JWT_AUDIENCE') ?? 'bq_nest',
           algorithm: (config.get<string>('JWT_ALGORITHM') ?? 'HS256') as Algorithm,

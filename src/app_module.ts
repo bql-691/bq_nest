@@ -9,7 +9,6 @@ import { HealthModule } from './app/health/health_module.js';
 import { I18nModule } from './app/i18n/i18n_module.js';
 import { PrismaModule } from './app/prisma/prisma_module.js';
 import { envSchema } from './app/config/env.js';
-import { AppController } from './app_controller.js';
 import { ProjectModule } from './features/project/project_module.js';
 import { SecurityModule } from './features/security/security_module.js';
 
@@ -24,7 +23,6 @@ import { SecurityModule } from './features/security/security_module.js';
     SecurityModule,
     ProjectModule,
   ],
-  controllers: [AppController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },

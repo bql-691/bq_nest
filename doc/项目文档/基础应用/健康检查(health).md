@@ -9,8 +9,6 @@
 | `GET /health/live`  | 无依赖                | 进程是否活着；失败由编排器重启     |
 | `GET /health/ready` | `SELECT 1` 检查数据库 | 是否能接流量；失败时从负载均衡摘除 |
 
-`GET /health` 是旧的静态端点，保留兼容；新部署用 `/health/live` 和 `/health/ready`。
-
 ## 规则
 
 - liveness 不检查数据库；数据库挂了重启进程也没用。

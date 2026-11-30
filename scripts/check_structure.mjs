@@ -87,7 +87,7 @@ function allowedDir(relative) {
 
 function allowedFile(relative) {
   if (relative.startsWith('src/generated/')) return true;
-  if (/^src\/(app_controller|app_module|main)\.ts$/.test(relative)) return true;
+  if (/^src\/(app_module|main)\.ts$/.test(relative)) return true;
   if (/^src\/app\/[^/]+\/.+\.ts$/.test(relative)) return true;
   if (/^src\/shared\/[^/]+\/.+\.ts$/.test(relative)) return true;
   if (/^src\/features\/[^/]+\/[^/]+_module\.ts$/.test(relative)) return true;
