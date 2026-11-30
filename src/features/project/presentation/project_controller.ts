@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { CurrentUser } from '../../../app/auth/current_user_decorator.js';
 import type { Actor } from '../../../shared/contracts/actor.js';
@@ -10,6 +11,8 @@ import { ProjectSnapshotParser } from './parsers/project_snapshot_parser.js';
 
 type SaveProjectPayload = z.infer<typeof SaveProjectDto>;
 
+@ApiTags('projects')
+@ApiBearerAuth()
 @Controller('projects')
 export class ProjectController {
   constructor(
@@ -17,16 +20,19 @@ export class ProjectController {
     private projectSnapshotParser: ProjectSnapshotParser,
   ) {}
 
+  @ApiOperation({ summary: '列出当前用户可读的项目' })
   @Get()
   list(@CurrentUser() actor: Actor): Promise<ProjectSummaryReadModel[]> {
     return this.projectApplication.list(this.projectSnapshotParser.toListQuery(actor));
   }
 
+  @ApiOperation({ summary: '读取项目详情' })
   @Get(':id')
   get(@CurrentUser() actor: Actor, @Param('id') id: string): Promise<ProjectDetailReadModel> {
     return this.projectApplication.get(this.projectSnapshotParser.toGetQuery(id, actor));
   }
 
+  @ApiOperation({ summary: '保存项目快照' })
   @Put(':id')
   async save(
     @CurrentUser() actor: Actor,

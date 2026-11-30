@@ -22,7 +22,7 @@
 
 ## 按需
 
-- OpenAPI 已默认接入；新增接口补 `@Api*` 装饰器，只描述公开契约。
+- OpenAPI 已默认接入；Controller 补 `@ApiTags`、`@ApiOperation`、`@ApiBearerAuth`，只描述公开契约。
 - 文件上传：`@nestjs/platform-express` 的 multer，限制大小和类型。
 - 版本化：只在有外部消费者时加 `/v1`，由项目契约决定。
 - 限流：见 [安全与限流](安全与限流.md)。

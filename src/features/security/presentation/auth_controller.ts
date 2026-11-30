@@ -1,4 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import { CurrentUser } from '../../../app/auth/current_user_decorator.js';
 import { Public } from '../../../app/auth/public_decorator.js';
@@ -17,11 +19,14 @@ type RegisterPayload = z.infer<typeof RegisterDto>;
 type LoginPayload = z.infer<typeof LoginDto>;
 type RefreshTokenPayload = z.infer<typeof RefreshTokenDto>;
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private securityApplication: SecurityApplication) {}
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: '注册用户' })
   @Post('register')
   @HttpCode(HttpStatus.OK)
   register(@Body({ schema: RegisterDto }) dto: RegisterPayload): Promise<void> {
@@ -31,6 +36,8 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: '登录并签发 access/refresh token' })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body({ schema: LoginDto }) dto: LoginPayload) {
@@ -38,6 +45,8 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOperation({ summary: '轮换 refresh token' })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   refresh(@Body({ schema: RefreshTokenDto }) dto: RefreshTokenPayload) {
@@ -45,12 +54,16 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOperation({ summary: '撤销 refresh token' })
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@Body({ schema: RefreshTokenDto }) dto: RefreshTokenPayload): Promise<void> {
     return this.securityApplication.logout(new LogoutCommand(dto.refreshToken));
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '读取当前用户资料' })
   @Get('me')
   me(@CurrentUser() actor: Actor) {
     return this.securityApplication.me(new GetUserProfileQuery(actor.id));
