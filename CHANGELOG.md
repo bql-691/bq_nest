@@ -3,7 +3,7 @@
 ## 0.1.0 - 2026-11-29
 
 - 领域/应用/基础设施/命名向 `bq_react` 的 80/20 约定对齐。
-- `DomainError` 改为 `kind + messageKey`，HTTP 状态由 `app/http` 映射。
+- `DomainError` 改为 `DomainErrorEnum + messageKey`，HTTP 状态由 `app/http` 映射。
 - security：`User` 聚合、`Username` / `PasswordHash` / `Roles` 值对象、`PasswordPolicy`、`UserRegisteredEvent`。
 - project：`Project` 聚合、`Document` / `LineShape` / `RectShape` 值对象、`ProjectAccessPolicy`、领域事件。
 - project 应用层增加 Command / Query / ReadModel / Result，DTO + Parser 收口请求。
@@ -25,7 +25,7 @@
 - 新增 `@nestjs/terminus` 健康检查、`@nestjs/schedule`、`@nestjs/swagger`、`@nestjs/throttler`、helmet 和 Zod 环境变量校验。
 - Swagger 补 `@ApiTags` / `@ApiOperation` / `@ApiBearerAuth`；登录、注册限流 5 次/分钟，refresh/logout 20 次/分钟。
 - 移除旧 `GET /health` 静态端点和 `AppController`；健康检查只保留 `/health/live`、`/health/ready`。
-- 扩充 `DomainErrorKind` 到常见 4xx/5xx 语义，`statusByDomainErrorKind` 更名为 `httpStatusByDomainErrorKind`；`DomainError.details` 可附加到错误响应。
+- 扩充 `DomainErrorEnum` 到常见 4xx/5xx 语义，映射更名为 `httpStatusByDomainErrorEnum`；`DomainError.details` 可附加到错误响应。
 - `tech-baseline` 区分 runtime/dev/opt-in/forbidden；`@nestjs/authentication`、`@nestjs/authorization`、`@nestjs/mail`、`@nestjs/storage`、`@nestjs/resilience`、`@nestjs/idempotency`、`@nestjs/observe` 作为 opt-in。
 
 ## 0.0.1

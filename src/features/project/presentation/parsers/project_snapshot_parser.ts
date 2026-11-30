@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import type { Actor } from '../../../../shared/contracts/actor.js';
 import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 import { SaveProjectCommand } from '../../application/commands/save_project_command.js';
 import { GetProjectQuery } from '../../application/queries/get_project_query.js';
 import { ListProjectsQuery } from '../../application/queries/list_projects_query.js';
@@ -23,7 +24,7 @@ type RectShapePayload = z.infer<typeof RectShapeDto>;
 export class ProjectSnapshotParser {
   toSaveCommand(pathId: string, dto: SaveProjectPayload, actor: Actor): SaveProjectCommand {
     if (dto.id !== undefined && dto.id !== pathId) {
-      throw new DomainError('validation', 'project.err_invalid');
+      throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
     }
 
     return new SaveProjectCommand(

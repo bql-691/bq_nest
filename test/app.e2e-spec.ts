@@ -1,3 +1,4 @@
+import { DomainErrorEnum } from '../src/shared/domain/domain_error_enum.js';
 import { execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { INestApplication } from '@nestjs/common';
@@ -115,7 +116,7 @@ describe('auth and projects (e2e)', () => {
       data: { version: { increment: 1 } },
     });
     await expect(repository.save(stale!)).rejects.toMatchObject({
-      kind: 'conflict',
+      type: DomainErrorEnum.Conflict,
       messageKey: 'project.err_version_conflict',
     });
   });

@@ -1,5 +1,6 @@
 import type { DomainEvent } from '../../../../shared/domain/domain_event.js';
 import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 import { IEventBus } from '../../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../../domain/entities/refresh_token.js';
 import { User } from '../../domain/entities/user.js';
@@ -161,7 +162,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.refresh(new RefreshTokenCommand(login.refreshToken)),
     ).rejects.toMatchObject({
-      kind: 'unauthenticated',
+      type: DomainErrorEnum.Unauthenticated,
       messageKey: 'security.err_session_expired',
     });
   });
@@ -177,7 +178,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.register(new RegisterUserCommand('ada', 'secret1', 'secret2')),
     ).rejects.toMatchObject({
-      kind: 'validation',
+      type: DomainErrorEnum.Validation,
       messageKey: 'security.err_password_mismatch',
     });
   });
@@ -216,11 +217,11 @@ describe('SecurityApplication', () => {
     );
 
     await expect(application.login(new LoginCommand('ada', 'nope'))).rejects.toMatchObject({
-      kind: 'unauthenticated',
+      type: DomainErrorEnum.Unauthenticated,
       messageKey: 'security.err_invalid_credentials',
     });
     await expect(application.login(new LoginCommand('missing', 'secret1'))).rejects.toMatchObject({
-      kind: 'unauthenticated',
+      type: DomainErrorEnum.Unauthenticated,
       messageKey: 'security.err_invalid_credentials',
     });
   });

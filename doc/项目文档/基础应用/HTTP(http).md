@@ -59,4 +59,4 @@ sequenceDiagram
 
 控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message: 'ok', data }`。`data` 为空时写成 `null`。
 
-异常不走这条成功路径。`DomainError` 使用 `httpStatusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
+异常不走这条成功路径。`DomainError` 使用 `httpStatusByDomainErrorEnum` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。

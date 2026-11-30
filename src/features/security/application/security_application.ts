@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../shared/domain/domain_error_enum.js';
 import { IEventBus } from '../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../domain/entities/refresh_token.js';
 import { User } from '../domain/entities/user.js';
@@ -34,11 +35,11 @@ export class SecurityApplication {
     const username = Username.create(command.username);
     PasswordPolicy.assertValid(command.password);
     if (command.password !== command.confirmPassword) {
-      throw new DomainError('validation', 'security.err_password_mismatch');
+      throw new DomainError(DomainErrorEnum.Validation, 'security.err_password_mismatch');
     }
 
     const existing = await this.userRepository.findByUsername(username.value);
-    if (existing) throw new DomainError('conflict', 'security.err_username_exists');
+    if (existing) throw new DomainError(DomainErrorEnum.Conflict, 'security.err_username_exists');
 
     const passwordHash = await this.passwordHasher.hash(command.password);
     const user = User.register({
@@ -60,7 +61,7 @@ export class SecurityApplication {
       user !== null &&
       (await this.passwordHasher.verify(command.password, user.passwordHashValue.value));
     if (!user || !matched) {
-      throw new DomainError('unauthenticated', 'security.err_invalid_credentials');
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_invalid_credentials');
     }
 
     const tokens = await this.tokenIssuer.issue(user);
@@ -83,15 +84,17 @@ export class SecurityApplication {
     const payload = await this.tokenIssuer.verifyRefresh(command.refreshToken);
     const stored = await this.refreshTokenRepository.findById(payload.tokenId);
     if (!stored || stored.userId !== payload.userId || !stored.isActive(Date.now())) {
-      throw new DomainError('unauthenticated', 'security.err_session_expired');
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
     }
 
     const user = await this.userRepository.findById(payload.userId);
-    if (!user) throw new DomainError('unauthenticated', 'security.err_session_expired');
+    if (!user)
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
 
     const tokens = await this.tokenIssuer.issue(user);
     const revoked = await this.refreshTokenRepository.revoke(stored.id, tokens.refreshTokenId);
-    if (!revoked) throw new DomainError('unauthenticated', 'security.err_session_expired');
+    if (!revoked)
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
     await this.refreshTokenRepository.save(
       RefreshToken.issue({
         id: tokens.refreshTokenId,
@@ -118,7 +121,8 @@ export class SecurityApplication {
 
   async me(query: GetUserProfileQuery): Promise<UserProfileReadModel> {
     const user = await this.userRepository.findById(query.actorId);
-    if (!user) throw new DomainError('unauthenticated', 'security.err_session_expired');
+    if (!user)
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
     return UserProfileReadModel.fromEntity(user);
   }
 }

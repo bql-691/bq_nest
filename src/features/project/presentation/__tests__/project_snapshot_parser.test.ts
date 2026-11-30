@@ -1,3 +1,4 @@
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 import { Actor } from '../../../../shared/contracts/actor.js';
 import { SaveProjectDto } from '../dto/save_project_dto.js';
 import type { z } from 'zod';
@@ -55,7 +56,7 @@ describe('ProjectSnapshotParser', () => {
     }
 
     expect(error).toMatchObject({
-      kind: 'validation',
+      type: DomainErrorEnum.Validation,
       messageKey: 'project.err_invalid',
     });
   });

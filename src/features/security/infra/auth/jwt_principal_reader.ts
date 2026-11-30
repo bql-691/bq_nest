@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { IPrincipalReader } from '../../../../app/auth/i_principal_reader.js';
 import { Actor } from '../../../../shared/contracts/actor.js';
 import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 import { IUserRepository } from '../../domain/i_infra/repositories/i_user_repository.js';
 
 type AccessTokenPayload = {
@@ -33,11 +34,12 @@ export class JwtPrincipalReader extends IPrincipalReader {
   async resolve(request: Request): Promise<Actor> {
     const header = request.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
-      throw new DomainError('unauthenticated', 'security.err_unauthenticated');
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_unauthenticated');
     }
 
     const token = header.slice('Bearer '.length).trim();
-    if (!token) throw new DomainError('unauthenticated', 'security.err_unauthenticated');
+    if (!token)
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_unauthenticated');
 
     let payload: AccessTokenPayload;
     try {
@@ -47,14 +49,15 @@ export class JwtPrincipalReader extends IPrincipalReader {
         algorithms: [this.algorithm],
       });
     } catch {
-      throw new DomainError('unauthenticated', 'security.err_session_expired');
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
     }
 
     if (payload.typ !== 'access' || !payload.sub) {
-      throw new DomainError('unauthenticated', 'security.err_session_expired');
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
     }
     const user = await this.userRepository.findById(payload.sub);
-    if (!user) throw new DomainError('unauthenticated', 'security.err_session_expired');
+    if (!user)
+      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
 
     return new Actor(
       user.id,

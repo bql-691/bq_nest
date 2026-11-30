@@ -1,4 +1,5 @@
 import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 import type { Shape } from './shape.type.js';
 
 export class Document {
@@ -13,7 +14,7 @@ export class Document {
     for (const shape of shapes) {
       const id = shape.id.value;
       if (ids.has(id)) {
-        throw new DomainError('validation', 'project.err_shape_duplicate');
+        throw new DomainError(DomainErrorEnum.Validation, 'project.err_shape_duplicate');
       }
       ids.add(id);
     }

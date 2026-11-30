@@ -1,4 +1,5 @@
 import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
 
 export class Username {
   private constructor(readonly value: string) {}
@@ -6,7 +7,7 @@ export class Username {
   static create(raw: string): Username {
     const value = raw.trim();
     if (value.length < 3) {
-      throw new DomainError('validation', 'security.err_username_length');
+      throw new DomainError(DomainErrorEnum.Validation, 'security.err_username_length');
     }
     return new Username(value);
   }

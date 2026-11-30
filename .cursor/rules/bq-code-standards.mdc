@@ -26,7 +26,7 @@ alwaysApply: true
 
 登录返回 `LoginResult`，其中 `accessToken`、`refreshToken` 是凭证，`user` 的类型是 `UserProfileReadModel`。`passwordHash` 不出现在这个结果里。
 
-用例失败时抛 `DomainError(kind, messageKey)`。用例不组装 `{ code, message, data }`。
+用例失败时抛 `DomainError(DomainErrorEnum.X, messageKey)`。用例不组装 `{ code, message, data }`。
 
 ## 注入与入口
 
