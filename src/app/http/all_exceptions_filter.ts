@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { httpStatusByDomainErrorEnum } from './http_status_by_domain_error_enum.js';
+import { httpMessageKeyByStatus } from './http_message_key_by_status.js';
 import { DomainError } from '../../shared/domain/domain_error.js';
 import { I18n, resolveLanguage } from '../i18n/i18n.js';
 
@@ -37,9 +38,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
+      const rawMessage = exceptionMessage(exception);
+      const parts = rawMessage.split('; ');
+      const messageKey =
+        parts.every((part) => this.i18n.has(part, language)) && parts.length > 0
+          ? rawMessage
+          : (httpMessageKeyByStatus[status] ?? 'common.http_error');
       response.status(status).json({
         code: status,
-        message: this.i18n.translateMessage(exceptionMessage(exception), language),
+        message: this.i18n.translateMessage(messageKey, language),
         data: null,
       });
       return;

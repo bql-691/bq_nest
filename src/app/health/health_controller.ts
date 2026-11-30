@@ -13,14 +13,14 @@ export class HealthController {
     private prismaService: PrismaService,
   ) {}
 
-  @ApiOperation({ summary: '进程存活检查' })
+  @ApiOperation({ summary: 'common.api_health_live' })
   @Get('live')
   @HealthCheck()
   live() {
     return this.health.check([]);
   }
 
-  @ApiOperation({ summary: '就绪检查（含数据库）' })
+  @ApiOperation({ summary: 'common.api_health_ready' })
   @Get('ready')
   @HealthCheck()
   ready() {

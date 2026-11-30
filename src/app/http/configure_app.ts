@@ -3,8 +3,10 @@ import {
   INestApplication,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { I18n } from '../i18n/i18n.js';
+import type { Language } from '../i18n/language.type.js';
 import { ResponseInterceptor } from './response_interceptor.js';
 
 export function configureApp(app: INestApplication): void {
@@ -20,12 +22,39 @@ export function configureApp(app: INestApplication): void {
       exceptionFactory: (issues) => new BadRequestException(issues.map((issue) => issue.message)),
     }),
   );
-  app.useGlobalInterceptors(new ResponseInterceptor());
+  app.useGlobalInterceptors(new ResponseInterceptor(app.get(I18n)));
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('bq_nest API')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  const i18n = app.get(I18n);
+  SwaggerModule.setup('docs', app, localizeDocument(document, i18n, 'zh'));
+  SwaggerModule.setup('docs/zh', app, localizeDocument(document, i18n, 'zh'));
+  SwaggerModule.setup('docs/en', app, localizeDocument(document, i18n, 'en'));
+}
+
+function localizeDocument(document: OpenAPIObject, i18n: I18n, language: Language): OpenAPIObject {
+  const clone = structuredClone(document);
+  visit(clone, i18n, language);
+  return clone;
+}
+
+function visit(value: unknown, i18n: I18n, language: Language): void {
+  if (Array.isArray(value)) {
+    for (const item of value) visit(item, i18n, language);
+    return;
+  }
+  if (typeof value !== 'object' || value === null) return;
+
+  const record = value as Record<string, unknown>;
+  for (const [key, child] of Object.entries(record)) {
+    if ((key === 'summary' || key === 'description') && typeof child === 'string') {
+      if (i18n.has(child, language)) record[key] = i18n.translate(child, language);
+      continue;
+    }
+    visit(child, i18n, language);
+  }
 }

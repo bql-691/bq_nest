@@ -20,19 +20,19 @@ export class ProjectController {
     private projectSnapshotParser: ProjectSnapshotParser,
   ) {}
 
-  @ApiOperation({ summary: '列出当前用户可读的项目' })
+  @ApiOperation({ summary: 'common.api_projects_list' })
   @Get()
   list(@CurrentUser() actor: Actor): Promise<ProjectSummaryReadModel[]> {
     return this.projectApplication.list(this.projectSnapshotParser.toListQuery(actor));
   }
 
-  @ApiOperation({ summary: '读取项目详情' })
+  @ApiOperation({ summary: 'common.api_projects_get' })
   @Get(':id')
   get(@CurrentUser() actor: Actor, @Param('id') id: string): Promise<ProjectDetailReadModel> {
     return this.projectApplication.get(this.projectSnapshotParser.toGetQuery(id, actor));
   }
 
-  @ApiOperation({ summary: '保存项目快照' })
+  @ApiOperation({ summary: 'common.api_projects_save' })
   @Put(':id')
   async save(
     @CurrentUser() actor: Actor,

@@ -19,9 +19,9 @@ HTTP 把 Nest 应用收成前端认得的响应：成功是 `{ code: 200, messag
 
 `configureApp` 使用 `StandardSchemaValidationPipe` 执行 Zod schema。Zod 默认去掉未声明的字段；校验失败由 `BadRequestException` 交给统一过滤器。
 
-CORS 读取 `CORS_ORIGIN`。多个来源用逗号分隔。`helmet` 先挂安全头。Swagger 在 `/docs` 输出 OpenAPI，不参与业务路由。
+CORS 读取 `CORS_ORIGIN`。多个来源用逗号分隔。`helmet` 先挂安全头。Swagger 在 `/docs`、`/docs/zh`、`/docs/en` 输出对应语言的操作说明。
 
-`ResponseInterceptor` 若发现返回值已经带有数字 `code` 和 `data`，就原样送出。成功报文里的 `message: 'ok'` 保持原文。
+`ResponseInterceptor` 若发现返回值已经带有数字 `code` 和 `data`，就原样送出。成功报文的 `message` 用 `common.ok`，按 `Accept-Language` 输出「成功」或「OK」。
 
 `AllExceptionsFilter` 由 `AppModule` 以 `APP_FILTER` 注册。它按请求的 `Accept-Language` 把消息键译成句子，见 [国际化](<./国际化(i18n).md>)。
 
@@ -57,6 +57,6 @@ sequenceDiagram
   ResponseInterceptor->>ResponseInterceptor: code / message / data
 ```
 
-控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message: 'ok', data }`。`data` 为空时写成 `null`。
+控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message, data }`，`message` 按请求语言取 `common.ok`。`data` 为空时写成 `null`。
 
-异常不走这条成功路径。`DomainError` 使用 `httpStatusByDomainErrorEnum` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
+异常不走这条成功路径。`DomainError` 使用 `httpStatusByDomainErrorEnum` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；消息本身是文案 key 时逐段翻译，否则用状态码对应的 `common.http_*` 文案。Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: common.server_error, data: null }`。默认语言是中文。

@@ -26,7 +26,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiOperation({ summary: '注册用户' })
+  @ApiOperation({ summary: 'common.api_auth_register' })
   @Post('register')
   @HttpCode(HttpStatus.OK)
   register(@Body({ schema: RegisterDto }) dto: RegisterPayload): Promise<void> {
@@ -37,7 +37,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiOperation({ summary: '登录并签发 access/refresh token' })
+  @ApiOperation({ summary: 'common.api_auth_login' })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body({ schema: LoginDto }) dto: LoginPayload) {
@@ -46,7 +46,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @ApiOperation({ summary: '轮换 refresh token' })
+  @ApiOperation({ summary: 'common.api_auth_refresh' })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   refresh(@Body({ schema: RefreshTokenDto }) dto: RefreshTokenPayload) {
@@ -55,7 +55,7 @@ export class AuthController {
 
   @Public()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @ApiOperation({ summary: '撤销 refresh token' })
+  @ApiOperation({ summary: 'common.api_auth_logout' })
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@Body({ schema: RefreshTokenDto }) dto: RefreshTokenPayload): Promise<void> {
@@ -63,7 +63,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
-  @ApiOperation({ summary: '读取当前用户资料' })
+  @ApiOperation({ summary: 'common.api_auth_me' })
   @Get('me')
   me(@CurrentUser() actor: Actor) {
     return this.securityApplication.me(new GetUserProfileQuery(actor.id));

@@ -39,6 +39,11 @@ export class I18n {
     return String(i18n.t(key, { lng: language }));
   }
 
+  has(key: string, language: Language = 'zh'): boolean {
+    ensureI18n();
+    return i18n.exists(key, { lng: language });
+  }
+
   translateMessage(message: string, language: Language = 'zh'): string {
     return message
       .split('; ')

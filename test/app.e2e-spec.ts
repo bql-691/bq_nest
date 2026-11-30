@@ -54,6 +54,15 @@ describe('auth and projects (e2e)', () => {
     await request(server).get('/health/live').expect(200);
     await request(server).get('/health/ready').expect(200);
     await request(server).get('/docs').expect(200);
+    await request(server).get('/docs/zh').expect(200);
+    await request(server).get('/docs/en').expect(200);
+
+    const zhDocs = await request(server).get('/docs-json').expect(200);
+    expect(zhDocs.body.paths['/auth/login'].post.summary).toBe('登录并签发访问凭证');
+    const enDocs = await request(server).get('/docs/en-json').expect(200);
+    expect(enDocs.body.paths['/auth/login'].post.summary).toBe(
+      'Sign in and issue access/refresh tokens',
+    );
 
     await request(server)
       .post('/auth/register')
@@ -70,6 +79,7 @@ describe('auth and projects (e2e)', () => {
       .expect(200);
     expect(login.body).toMatchObject({
       code: 200,
+      message: '成功',
       data: { user: { username: 'ada', roles: ['user'] } },
     });
     const token = login.body.data.accessToken as string;
@@ -119,6 +129,17 @@ describe('auth and projects (e2e)', () => {
       type: DomainErrorEnum.Conflict,
       messageKey: 'project.err_version_conflict',
     });
+  });
+
+  it('localizes framework HTTP errors', async () => {
+    const zh = await request(app.getHttpServer()).get('/missing-route').expect(404);
+    expect(zh.body.message).toBe('资源不存在');
+
+    const en = await request(app.getHttpServer())
+      .get('/missing-route')
+      .set('Accept-Language', 'en')
+      .expect(404);
+    expect(en.body.message).toBe('Resource not found');
   });
 
   it('returns the business message when login fails', async () => {

@@ -18,4 +18,12 @@ describe('I18n', () => {
     );
     expect(i18n.translate('security.server_error', 'en')).toBe('Server error');
   });
+
+  it('checks keys and translates framework messages', () => {
+    expect(i18n.has('common.ok', 'zh')).toBe(true);
+    expect(i18n.has('common.http_not_found', 'en')).toBe(true);
+    expect(i18n.has('common.missing', 'en')).toBe(false);
+    expect(i18n.translate('common.ok', 'zh')).toBe('成功');
+    expect(i18n.translate('common.http_not_found', 'en')).toBe('Resource not found');
+  });
 });

@@ -24,6 +24,8 @@
 - 缓存改为 **`@nestjs/cache-manager` + Keyv**；默认内存，`REDIS_URL` 配置后使用 `@keyv/redis`；ioredis 只留给队列/锁。
 - 新增 `@nestjs/terminus` 健康检查、`@nestjs/schedule`、`@nestjs/swagger`、`@nestjs/throttler`、helmet 和 Zod 环境变量校验。
 - Swagger 补 `@ApiTags` / `@ApiOperation` / `@ApiBearerAuth`；登录、注册限流 5 次/分钟，refresh/logout 20 次/分钟。
+- 框架层文案国际化：成功响应、内置 HTTP 异常、Swagger 操作说明统一走中英文 key；Swagger 提供 `/docs/zh`、`/docs/en`。
+- `common` 文案补 HTTP 状态和 API 操作说明；`I18n.has` 用于判断文案 key；框架异常不再输出 Nest 默认英文句子。
 - 移除旧 `GET /health` 静态端点和 `AppController`；健康检查只保留 `/health/live`、`/health/ready`。
 - 扩充 `DomainErrorEnum` 到常见 4xx/5xx 语义，映射更名为 `httpStatusByDomainErrorEnum`；`DomainError.details` 可附加到错误响应。
 - `tech-baseline` 区分 runtime/dev/opt-in/forbidden；`@nestjs/authentication`、`@nestjs/authorization`、`@nestjs/mail`、`@nestjs/storage`、`@nestjs/resilience`、`@nestjs/idempotency`、`@nestjs/observe` 作为 opt-in。

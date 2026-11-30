@@ -88,7 +88,7 @@ src/
 - Prisma 7；开发 SQLite，生产 PostgreSQL。
 - `@nestjs/cache-manager` + Keyv；设置 `REDIS_URL` 后使用 Redis。
 - `@nestjs/terminus` 健康检查：`/health/live`、`/health/ready`。
-- `@nestjs/swagger` OpenAPI：`/docs`。
+- `@nestjs/swagger` OpenAPI：`/docs`、`/docs/zh`、`/docs/en`。
 - `@nestjs/throttler` 全局限流、helmet 安全头。
 - 环境变量由 Zod 在启动时校验。
 
