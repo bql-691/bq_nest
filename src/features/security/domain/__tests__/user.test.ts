@@ -1,4 +1,4 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
 import { User } from '../entities/user.js';
 import { PasswordHash } from '../values/password_hash.js';
 import { Roles } from '../values/roles.js';
@@ -19,11 +19,11 @@ describe('User', () => {
   });
 
   it('rejects a username shorter than 3 characters', () => {
-    expect(() => Username.create(' ab ')).toThrow(DomainError);
+    expect(() => Username.create(' ab ')).toThrow(BusinessError);
   });
 
   it('rejects an empty role list', () => {
-    expect(() => Roles.create([])).toThrow(DomainError);
+    expect(() => Roles.create([])).toThrow(BusinessError);
   });
 
   it('lets an admin pass any permission check', () => {

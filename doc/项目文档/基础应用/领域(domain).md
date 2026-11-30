@@ -11,11 +11,12 @@
 
 领域公共类型给出全库共用的调用者和业务失败。它们不是某一个功能模块的实体。
 
-| 入口                              | 文件                                | 定义                                                                 |
-| --------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
-| `Actor`                           | `src/shared/contracts/actor.ts`     | 当前调用者。持有 `id`、`username`、`roles`                           |
-| `Actor.hasPermission(permission)` | 同上                                | 角色包含 `admin` 或指定权限时返回真                                  |
-| `DomainError`                     | `src/shared/domain/domain_error.ts` | 带 `DomainErrorEnum` 和文案键的业务失败；HTTP 状态由 `app/http` 映射 |
+| 入口                              | 文件                                  | 定义                                                    |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------- |
+| `Actor`                           | `src/shared/contracts/actor.ts`       | 当前调用者。持有 `id`、`username`、`roles`              |
+| `Actor.hasPermission(permission)` | 同上                                  | 角色包含 `admin` 或指定权限时返回真                     |
+| `BusinessError`                   | `src/shared/domain/business_error.ts` | 业务失败。只带稳定 `code` 和可选 `details`，不知道 HTTP |
+| `SystemError`                     | `src/shared/domain/system_error.ts`   | 系统失败。只带稳定 `code` 和可选 `details`，不知道 HTTP |
 
 `Actor` 由安全模块的守卫放进请求。功能模块不自己解析 `Authorization`。
 
@@ -29,15 +30,15 @@ if (
   !project ||
   !ProjectAccessPolicy.canRead(project, actor.id, actor.hasPermission('project:write'))
 ) {
-  throw new DomainError('not_found', 'project.err_not_found');
+  throw new BusinessError(BusinessErrorEnum.ProjectNotFound);
 }
 ```
 
-注册时的规则失败同样使用 `DomainError`。文件：`src/features/security/application/security_application.ts`。
+注册时的规则失败同样使用 `BusinessError`。文件：`src/features/security/application/security_application.ts`。
 
 ```ts
 if (input.password !== input.confirmPassword) {
-  throw new DomainError('validation', 'security.err_password_mismatch');
+  throw new BusinessError(BusinessErrorEnum.SecurityPasswordMismatch);
 }
 ```
 
@@ -54,30 +55,44 @@ sequenceDiagram
 
 `hasPermission` 查看 `permissions`。`Roles.toPermissions` 把 `admin` 映射成 `*`，其他角色原样写入；`Actor.hasPermission` 只做集合判断。项目模块用 `project:write` 作为打开他人项目的权限。没有这个权限、也不是所有者时，由 application 的 `ProjectAccessPolicy` 判定为不可读，并抛出 404。
 
-`DomainError` 只保存 `DomainErrorEnum`、`messageKey` 和可选 `details`。`AllExceptionsFilter` 用 `httpStatusByDomainErrorEnum` 映射 HTTP 状态，并翻译 `messageKey`；`details` 存在时原样附加到错误响应。
+`BusinessError` 只保存稳定 `code` 和可选 `details`。业务错误目录 `src/app/http/business_error_catalog.ts` 决定 HTTP 状态和文案 key；`BusinessExceptionFilter` 翻译并写出响应。领域层不 import `@nestjs/common`、`HttpStatus` 或目录。
 
-## DomainErrorEnum 与 HTTP 状态
+## 业务错误目录
 
-| `DomainErrorEnum`                      | HTTP | 典型场景                                   |
-| -------------------------------------- | ---- | ------------------------------------------ |
-| `DomainErrorEnum.Validation`           | 400  | 报文格式、值对象、命令参数不合法           |
-| `DomainErrorEnum.Unauthenticated`      | 401  | 未登录、token 无效或过期                   |
-| `DomainErrorEnum.Forbidden`            | 403  | 已登录但没有权限                           |
-| `DomainErrorEnum.NotFound`             | 404  | 资源不存在；或按业务约定隐藏存在性         |
-| `DomainErrorEnum.MethodNotAllowed`     | 405  | 资源存在但不支持该动作                     |
-| `DomainErrorEnum.NotAcceptable`        | 406  | 无法满足请求的响应格式                     |
-| `DomainErrorEnum.RequestTimeout`       | 408  | 请求在服务端超时                           |
-| `DomainErrorEnum.Conflict`             | 409  | 唯一键冲突、乐观锁版本冲突                 |
-| `DomainErrorEnum.Gone`                 | 410  | 资源已永久删除                             |
-| `DomainErrorEnum.PreconditionFailed`   | 412  | `If-Match` 等前置条件不满足                |
-| `DomainErrorEnum.PayloadTooLarge`      | 413  | 上传或请求体超过限制                       |
-| `DomainErrorEnum.UnsupportedMediaType` | 415  | 不支持的 Content-Type                      |
-| `DomainErrorEnum.Unprocessable`        | 422  | 格式正确但业务语义无法处理                 |
-| `DomainErrorEnum.Locked`               | 423  | 资源或账号被锁定                           |
-| `DomainErrorEnum.RateLimited`          | 429  | 触发限流                                   |
-| `DomainErrorEnum.Internal`             | 500  | 已知的服务端内部失败；未知异常由过滤器兜底 |
-| `DomainErrorEnum.DependencyFailed`     | 502  | 上游依赖返回失败                           |
-| `DomainErrorEnum.Unavailable`          | 503  | 服务或依赖暂不可用                         |
-| `DomainErrorEnum.DependencyTimeout`    | 504  | 上游依赖超时                               |
+| `BusinessErrorEnum`          | 稳定 code                      | HTTP | 典型场景             |
+| ---------------------------- | ------------------------------ | ---- | -------------------- |
+| `SecurityUsernameTooShort`   | `security.username_too_short`  | 422  | 用户名不满足业务规则 |
+| `SecurityPasswordTooShort`   | `security.password_too_short`  | 422  | 密码不满足业务规则   |
+| `SecurityPasswordMismatch`   | `security.password_mismatch`   | 422  | 两次密码不一致       |
+| `SecurityUsernameExists`     | `security.username_exists`     | 409  | 用户名唯一键冲突     |
+| `SecurityInvalidCredentials` | `security.invalid_credentials` | 401  | 登录凭证错误         |
+| `SecurityUnauthenticated`    | `security.unauthenticated`     | 401  | 未登录               |
+| `SecuritySessionExpired`     | `security.session_expired`     | 401  | 凭证或会话失效       |
+| `SecurityRoleEmpty`          | `security.role_empty`          | 422  | 角色为空             |
+| `ProjectNotFound`            | `project.not_found`            | 404  | 项目不存在或不可见   |
+| `ProjectInvalid`             | `project.invalid`              | 422  | 项目数据语义无效     |
+| `ProjectNameEmpty`           | `project.name_empty`           | 422  | 项目名称为空         |
+| `ProjectShapeDuplicate`      | `project.shape_duplicate`      | 422  | 图形 id 重复         |
+| `ProjectVersionConflict`     | `project.version_conflict`     | 409  | 乐观锁版本冲突       |
 
-`DomainErrorEnum.Validation` 用于“输入不合法”；`DomainErrorEnum.Unprocessable` 用于“输入合法但当前状态不能执行”。`DomainErrorEnum.Internal`、`DomainErrorEnum.DependencyFailed`、`DomainErrorEnum.Unavailable`、`DomainErrorEnum.DependencyTimeout` 主要由 application/infra 适配器使用，领域规则优先用前 15 个枚举成员。
+`422` 表示请求格式正确，但业务语义不成立；`409` 表示与当前状态冲突；`401` 表示未认证；`404` 表示资源不存在或按业务约定隐藏。
+
+## 系统错误与 HTTP 错误
+
+- `SystemErrorEnum`：`Internal` 500、`DependencyFailed` 502、`Unavailable` 503、`DependencyTimeout` 504。由 application/infra 适配器抛出。
+- `HttpErrorEnum` 不单独建类；Nest 的 `HttpException` 是传输层错误，由 `HttpExceptionFilter` 用 `httpErrorCatalog` 映射稳定 `error` 码和文案。
+- `UnknownExceptionFilter` 兜底 500，不把未知异常误当成业务错误。
+
+错误响应统一为：
+
+```json
+{
+  "code": 422,
+  "error": "project.invalid",
+  "message": "项目数据无效",
+  "data": null,
+  "details": { "field": "name" }
+}
+```
+
+`code` 是 HTTP 状态；`error` 是稳定的机器码；`message` 按 `Accept-Language` 翻译；`details` 可选。

@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Algorithm, SignOptions } from 'jsonwebtoken';
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import { User } from '../../domain/entities/user.js';
 import { TokenIssuer } from '../../domain/i_infra/ports/token_issuer.js';
 import type { IssuedTokens } from '../../domain/i_infra/ports/issued_tokens.type.js';
@@ -79,7 +79,7 @@ export class JwtTokenIssuer extends TokenIssuer {
       }
       return { userId: payload.sub, tokenId: payload.jti };
     } catch {
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
+      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
     }
   }
 }

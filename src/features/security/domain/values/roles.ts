@@ -1,5 +1,5 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 
 export class Roles {
   private constructor(readonly values: readonly string[]) {}
@@ -7,7 +7,7 @@ export class Roles {
   static create(raw: readonly string[] = ['user']): Roles {
     const values = [...new Set(raw.map((value) => value.trim()).filter(Boolean))];
     if (values.length === 0) {
-      throw new DomainError(DomainErrorEnum.Validation, 'security.err_role_empty');
+      throw new BusinessError(BusinessErrorEnum.SecurityRoleEmpty);
     }
     return new Roles(values);
   }

@@ -5,8 +5,8 @@ import type { Algorithm } from 'jsonwebtoken';
 import type { Request } from 'express';
 import { IPrincipalReader } from '../../../../app/auth/i_principal_reader.js';
 import { Actor } from '../../../../shared/contracts/actor.js';
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import { IUserRepository } from '../../domain/i_infra/repositories/i_user_repository.js';
 
 type AccessTokenPayload = {
@@ -34,12 +34,11 @@ export class JwtPrincipalReader extends IPrincipalReader {
   async resolve(request: Request): Promise<Actor> {
     const header = request.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_unauthenticated');
+      throw new BusinessError(BusinessErrorEnum.SecurityUnauthenticated);
     }
 
     const token = header.slice('Bearer '.length).trim();
-    if (!token)
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_unauthenticated');
+    if (!token) throw new BusinessError(BusinessErrorEnum.SecurityUnauthenticated);
 
     let payload: AccessTokenPayload;
     try {
@@ -49,15 +48,14 @@ export class JwtPrincipalReader extends IPrincipalReader {
         algorithms: [this.algorithm],
       });
     } catch {
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
+      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
     }
 
     if (payload.typ !== 'access' || !payload.sub) {
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
+      throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
     }
     const user = await this.userRepository.findById(payload.sub);
-    if (!user)
-      throw new DomainError(DomainErrorEnum.Unauthenticated, 'security.err_session_expired');
+    if (!user) throw new BusinessError(BusinessErrorEnum.SecuritySessionExpired);
 
     return new Actor(
       user.id,

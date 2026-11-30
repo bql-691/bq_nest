@@ -1,5 +1,5 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 
 export class Username {
   private constructor(readonly value: string) {}
@@ -7,7 +7,7 @@ export class Username {
   static create(raw: string): Username {
     const value = raw.trim();
     if (value.length < 3) {
-      throw new DomainError(DomainErrorEnum.Validation, 'security.err_username_length');
+      throw new BusinessError(BusinessErrorEnum.SecurityUsernameTooShort);
     }
     return new Username(value);
   }

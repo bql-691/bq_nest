@@ -1,0 +1,15 @@
+export enum BusinessErrorEnum {
+  SecurityUsernameTooShort = 'security.username_too_short',
+  SecurityPasswordTooShort = 'security.password_too_short',
+  SecurityPasswordMismatch = 'security.password_mismatch',
+  SecurityUsernameExists = 'security.username_exists',
+  SecurityInvalidCredentials = 'security.invalid_credentials',
+  SecurityUnauthenticated = 'security.unauthenticated',
+  SecuritySessionExpired = 'security.session_expired',
+  SecurityRoleEmpty = 'security.role_empty',
+  ProjectNotFound = 'project.not_found',
+  ProjectInvalid = 'project.invalid',
+  ProjectNameEmpty = 'project.name_empty',
+  ProjectShapeDuplicate = 'project.shape_duplicate',
+  ProjectVersionConflict = 'project.version_conflict',
+}

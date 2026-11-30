@@ -14,7 +14,7 @@
 - `@Body()` 必须声明 schema，不能是 `unknown`。
 - 路径参数、查询参数也要 schema 或显式校验，不能直接信任。
 - Zod 的 `message` 使用 i18n key；不写中文/英文硬编码。
-- 错误响应由 `AllExceptionsFilter` 统一；DTO 不组装 `{ code, message, data }`。
+- 错误响应由分层异常过滤器统一；DTO 不组装 `{ code, error, message, data }`。
 - 外部报文先收成 DTO，再由 Parser 收成 Command/Domain 对象。
 - DTO 不 import domain 实体；Parser 负责转换。
 - 不引入 `class-validator` / `class-transformer`，也不再用装饰器 DTO。

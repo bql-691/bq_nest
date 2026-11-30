@@ -5,8 +5,8 @@
 - NestJS + `@nestjs/platform-express`。
 - REST + JSON；请求/响应契约由 DTO 和 ReadModel 表达。
 - 全局 `StandardSchemaValidationPipe`；路由参数用 `@Body({ schema })` 声明 Zod schema。
-- 成功响应 `{ code: 200, message, data }`；`message` 按 `Accept-Language` 翻译。失败 `code` 与 HTTP 状态一致，`data: null`。
-- 错误由 `AllExceptionsFilter` 统一写出；Controller 不组装错误信封。
+- 成功响应 `{ code: 200, message, data }`；`message` 按 `Accept-Language` 翻译。失败 `code` 与 HTTP 状态一致，`error` 是稳定机器码，`data: null`。
+- 错误由 `BusinessExceptionFilter`、`SystemExceptionFilter`、`HttpExceptionFilter`、`UnknownExceptionFilter` 分层写出；Controller 不组装错误信封。
 - 安全头由 helmet 统一挂载；CORS 用 `CORS_ORIGIN` 白名单。
 - OpenAPI 由 `@nestjs/swagger` 生成，挂 `/docs`；健康检查用 `@nestjs/terminus` 的 `/health/live`、`/health/ready`。
 

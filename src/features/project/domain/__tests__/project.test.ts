@@ -1,4 +1,4 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
 import { Document } from '../entities/document.js';
 import { LineShape } from '../entities/line_shape.js';
 import { Project } from '../entities/project.js';
@@ -55,7 +55,7 @@ describe('Project', () => {
       y2: 1,
     });
 
-    expect(() => Document.create([shape, shape])).toThrow(DomainError);
+    expect(() => Document.create([shape, shape])).toThrow(BusinessError);
   });
 
   it('rejects a rectangle with no area', () => {
@@ -67,7 +67,7 @@ describe('Project', () => {
         width: 0,
         height: 10,
       }),
-    ).toThrow(DomainError);
+    ).toThrow(BusinessError);
   });
 
   it('marks the aggregate as persisted after a save', () => {

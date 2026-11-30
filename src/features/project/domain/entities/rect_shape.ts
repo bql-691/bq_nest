@@ -1,5 +1,5 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import { ShapeId } from '../values/shape_id.js';
 
 export class RectShape {
@@ -20,11 +20,11 @@ export class RectShape {
   }): RectShape {
     for (const value of [input.x, input.y, input.width, input.height]) {
       if (!Number.isFinite(value)) {
-        throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+        throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
       }
     }
     if (input.width <= 0 || input.height <= 0) {
-      throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+      throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
     }
     return new RectShape(input.id, input.x, input.y, input.width, input.height);
   }

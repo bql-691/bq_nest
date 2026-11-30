@@ -1,12 +1,12 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 
 export class PasswordHash {
   private constructor(readonly value: string) {}
 
   static create(raw: string): PasswordHash {
     if (raw.length === 0) {
-      throw new DomainError(DomainErrorEnum.Validation, 'security.err_password_length');
+      throw new BusinessError(BusinessErrorEnum.SecurityPasswordTooShort);
     }
     return new PasswordHash(raw);
   }

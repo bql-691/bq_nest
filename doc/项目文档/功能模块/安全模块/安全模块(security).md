@@ -120,7 +120,7 @@ src/features/security/
 | ---------------------------------- | -------------------------------------------------- |
 | `resolve(request): Promise<Actor>` | 校验 `Authorization: Bearer`，查用户，返回 `Actor` |
 
-只接受 `typ=access` 的 token；凭证缺失、签名无效、`iss`/`aud`/`alg` 不匹配或用户已不存在时抛出 `DomainError('unauthenticated', ...)`。
+只接受 `typ=access` 的 token；凭证缺失、签名无效、`iss`/`aud`/`alg` 不匹配或用户已不存在时抛出 `BusinessError(BusinessErrorEnum.SecurityUnauthenticated)`。
 
 ## 刷新与登出
 
@@ -217,7 +217,7 @@ sequenceDiagram
   SecurityApplication->>UserProfileReadModel: fromEntity(user)
 ```
 
-`AuthController.login` 把 Zod `LoginDto` 收成 `LoginCommand`。用例按去掉空白后的用户名查找用户，再用 Argon2id `PasswordHasher.verify` 核对 `user.passwordHashValue.value`。用户不存在或口令不对时抛出 `DomainError('unauthenticated', ...)`。通过对后，`TokenIssuer.issue` 签发 access/refresh，保存 `RefreshToken` 记录，`UserProfileReadModel.fromEntity` 形成 `user`。
+`AuthController.login` 把 Zod `LoginDto` 收成 `LoginCommand`。用例按去掉空白后的用户名查找用户，再用 Argon2id `PasswordHasher.verify` 核对 `user.passwordHashValue.value`。用户不存在或口令不对时抛出 `BusinessError(BusinessErrorEnum.SecurityInvalidCredentials)`。通过对后，`TokenIssuer.issue` 签发 access/refresh，保存 `RefreshToken` 记录，`UserProfileReadModel.fromEntity` 形成 `user`。
 
 `JwtTokenIssuer` 把 `sub`、`username`、`roles`、`typ=access` 写入 access token，把 `sub`、`typ=refresh`、`jti` 写入 refresh token。`sub` 是用户 `id`，`jti` 对应 `RefreshToken.id`。签发和校验都带 `iss`、`aud`、`alg`。
 

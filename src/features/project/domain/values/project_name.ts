@@ -1,5 +1,5 @@
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 
 export class ProjectName {
   private constructor(readonly value: string) {}
@@ -7,7 +7,7 @@ export class ProjectName {
   static create(raw: string): ProjectName {
     const value = raw.trim();
     if (value.length === 0) {
-      throw new DomainError(DomainErrorEnum.Validation, 'project.err_name_empty');
+      throw new BusinessError(BusinessErrorEnum.ProjectNameEmpty);
     }
     return new ProjectName(value);
   }

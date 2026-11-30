@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DomainError } from '../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../shared/domain/business_error_enum.js';
 import { IEventBus } from '../../../shared/ports/i_event_bus.js';
 import { Project } from '../domain/entities/project.js';
 import { IProjectRepository } from '../domain/i_infra/repositories/i_project_repository.js';
@@ -61,7 +61,7 @@ export class ProjectApplication {
     canWriteAny: boolean,
   ): asserts project is Project {
     if (!project || !ProjectAccessPolicy.canRead(project, actorId, canWriteAny)) {
-      throw new DomainError(DomainErrorEnum.NotFound, 'project.err_not_found');
+      throw new BusinessError(BusinessErrorEnum.ProjectNotFound);
     }
   }
 

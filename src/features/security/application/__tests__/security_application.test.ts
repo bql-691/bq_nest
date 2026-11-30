@@ -1,6 +1,6 @@
 import type { DomainEvent } from '../../../../shared/domain/domain_event.js';
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import { IEventBus } from '../../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../../domain/entities/refresh_token.js';
 import { User } from '../../domain/entities/user.js';
@@ -162,8 +162,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.refresh(new RefreshTokenCommand(login.refreshToken)),
     ).rejects.toMatchObject({
-      type: DomainErrorEnum.Unauthenticated,
-      messageKey: 'security.err_session_expired',
+      code: BusinessErrorEnum.SecuritySessionExpired,
     });
   });
 
@@ -178,8 +177,7 @@ describe('SecurityApplication', () => {
     await expect(
       application.register(new RegisterUserCommand('ada', 'secret1', 'secret2')),
     ).rejects.toMatchObject({
-      type: DomainErrorEnum.Validation,
-      messageKey: 'security.err_password_mismatch',
+      code: BusinessErrorEnum.SecurityPasswordMismatch,
     });
   });
 
@@ -194,7 +192,7 @@ describe('SecurityApplication', () => {
     await application.register(new RegisterUserCommand('ada', 'secret1', 'secret1'));
     await expect(
       application.register(new RegisterUserCommand('ada', 'secret1', 'secret1')),
-    ).rejects.toBeInstanceOf(DomainError);
+    ).rejects.toBeInstanceOf(BusinessError);
   });
 
   it('hides whether the username exists when the password is wrong', async () => {
@@ -217,12 +215,10 @@ describe('SecurityApplication', () => {
     );
 
     await expect(application.login(new LoginCommand('ada', 'nope'))).rejects.toMatchObject({
-      type: DomainErrorEnum.Unauthenticated,
-      messageKey: 'security.err_invalid_credentials',
+      code: BusinessErrorEnum.SecurityInvalidCredentials,
     });
     await expect(application.login(new LoginCommand('missing', 'secret1'))).rejects.toMatchObject({
-      type: DomainErrorEnum.Unauthenticated,
-      messageKey: 'security.err_invalid_credentials',
+      code: BusinessErrorEnum.SecurityInvalidCredentials,
     });
   });
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../app/prisma/prisma_service.js';
-import { DomainError } from '../../../../shared/domain/domain_error.js';
-import { DomainErrorEnum } from '../../../../shared/domain/domain_error_enum.js';
+import { BusinessError } from '../../../../shared/domain/business_error.js';
+import { BusinessErrorEnum } from '../../../../shared/domain/business_error_enum.js';
 import { Document } from '../../domain/entities/document.js';
 import { LineShape } from '../../domain/entities/line_shape.js';
 import { Project } from '../../domain/entities/project.js';
@@ -55,7 +55,7 @@ export class PrismaProjectRepository extends IProjectRepository {
         return;
       } catch (error) {
         if (isUniqueConflict(error)) {
-          throw new DomainError(DomainErrorEnum.Conflict, 'project.err_version_conflict');
+          throw new BusinessError(BusinessErrorEnum.ProjectVersionConflict);
         }
         throw error;
       }
@@ -66,7 +66,7 @@ export class PrismaProjectRepository extends IProjectRepository {
       data: { ...data, version: { increment: 1 } },
     });
     if (result.count === 0) {
-      throw new DomainError(DomainErrorEnum.Conflict, 'project.err_version_conflict');
+      throw new BusinessError(BusinessErrorEnum.ProjectVersionConflict);
     }
     project.markPersisted(project.versionValue + 1);
   }
@@ -88,10 +88,10 @@ function parseDocument(raw: string): Document {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+    throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
   }
   if (!parsed || typeof parsed !== 'object') {
-    throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+    throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
   }
   const shapes = (parsed as { shapes?: unknown }).shapes;
   return Document.restore(Array.isArray(shapes) ? shapes.map(parseShape) : []);
@@ -99,7 +99,7 @@ function parseDocument(raw: string): Document {
 
 function parseShape(raw: unknown): LineShape | RectShape {
   if (!raw || typeof raw !== 'object') {
-    throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+    throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
   }
   const item = raw as Record<string, unknown>;
   const type =
@@ -127,7 +127,7 @@ function parseShape(raw: unknown): LineShape | RectShape {
       y2: Number(item.y2),
     });
   }
-  throw new DomainError(DomainErrorEnum.Validation, 'project.err_invalid');
+  throw new BusinessError(BusinessErrorEnum.ProjectInvalid);
 }
 
 function toSnapshot(document: Document): unknown {

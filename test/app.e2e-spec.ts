@@ -1,4 +1,4 @@
-import { DomainErrorEnum } from '../src/shared/domain/domain_error_enum.js';
+import { BusinessErrorEnum } from '../src/shared/domain/business_error_enum.js';
 import { execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { INestApplication } from '@nestjs/common';
@@ -126,20 +126,53 @@ describe('auth and projects (e2e)', () => {
       data: { version: { increment: 1 } },
     });
     await expect(repository.save(stale!)).rejects.toMatchObject({
-      type: DomainErrorEnum.Conflict,
-      messageKey: 'project.err_version_conflict',
+      code: BusinessErrorEnum.ProjectVersionConflict,
+    });
+  });
+
+  it('returns 422 for a business rule violation', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ username: 'ada', password: 'secret1', confirmPassword: 'secret2' })
+      .expect(422);
+
+    expect(response.body).toMatchObject({
+      code: 422,
+      error: 'security.password_mismatch',
+      message: '两次输入的密码不一致',
+    });
+  });
+
+  it('returns 400 with a stable HTTP error for schema validation', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ username: 'a', password: 'secret1' })
+      .expect(400);
+
+    expect(response.body).toMatchObject({
+      code: 400,
+      error: 'http.bad_request',
+      message: '用户名长度不能少于 3 位',
     });
   });
 
   it('localizes framework HTTP errors', async () => {
     const zh = await request(app.getHttpServer()).get('/missing-route').expect(404);
-    expect(zh.body.message).toBe('资源不存在');
+    expect(zh.body).toMatchObject({
+      code: 404,
+      error: 'http.not_found',
+      message: '资源不存在',
+    });
 
     const en = await request(app.getHttpServer())
       .get('/missing-route')
       .set('Accept-Language', 'en')
       .expect(404);
-    expect(en.body.message).toBe('Resource not found');
+    expect(en.body).toMatchObject({
+      code: 404,
+      error: 'http.not_found',
+      message: 'Resource not found',
+    });
   });
 
   it('returns the business message when login fails', async () => {
@@ -150,6 +183,7 @@ describe('auth and projects (e2e)', () => {
 
     expect(response.body).toEqual({
       code: 401,
+      error: 'security.invalid_credentials',
       message: '用户名或密码错误',
       data: null,
     });
