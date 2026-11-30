@@ -9,7 +9,7 @@
 
 ## 功能定义
 
-HTTP 把 Nest 应用收成前端认得的响应：成功是 `{ code: 200, message, data }`，失败是 `{ code: status, message, data: null }`，HTTP 状态与 `code` 相同。
+HTTP 把 Nest 应用收成前端认得的响应：成功是 `{ code: 200, message, data }`，失败是 `{ code: status, message, data: null }`，`DomainError.details` 存在时附加 `details`，HTTP 状态与 `code` 相同。
 
 | 入口                  | 文件                                    | 定义                                                                       |
 | --------------------- | --------------------------------------- | -------------------------------------------------------------------------- |
@@ -59,4 +59,4 @@ sequenceDiagram
 
 控制器返回业务数据后，`ResponseInterceptor` 包成 `{ code: 200, message: 'ok', data }`。`data` 为空时写成 `null`。
 
-异常不走这条成功路径。`DomainError` 使用 `statusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
+异常不走这条成功路径。`DomainError` 使用 `httpStatusByDomainErrorKind` 映射状态，`messageKey` 按本次请求翻译。`HttpException` 使用它的状态码；Zod 校验失败的多条消息用 `'; '` 接成一条，再逐段翻译。其他异常返回 `{ code: 500, message: '服务器错误', data: null }`。默认语言是中文。
