@@ -8,6 +8,8 @@ const fixedDirs = new Set([
   'src/app',
   'src/app/auth',
   'src/app/auth/__tests__',
+  'src/app/bootstrap',
+  'src/app/context',
   'src/app/config',
   'src/app/health',
   'src/app/http',
@@ -15,11 +17,12 @@ const fixedDirs = new Set([
   'src/app/i18n',
   'src/app/i18n/__tests__',
   'src/app/i18n/locales',
-  'src/app/platform',
-  'src/app/platform/__tests__',
-  'src/app/prisma',
-  'src/app/prisma/__tests__',
   'src/app/__tests__',
+  'src/infra',
+  'src/infra/cache',
+  'src/infra/cache/__tests__',
+  'src/infra/events',
+  'src/infra/prisma',
   'src/shared',
   'src/shared/contracts',
   'src/shared/domain',
@@ -87,8 +90,11 @@ function allowedDir(relative) {
 
 function allowedFile(relative) {
   if (relative.startsWith('src/generated/')) return true;
-  if (/^src\/(app_module|main)\.ts$/.test(relative)) return true;
+  if (/^src\/(main)\.ts$/.test(relative)) return true;
+  if (relative === 'src/app/app_module.ts') return true;
   if (/^src\/app\/[^/]+\/.+\.ts$/.test(relative)) return true;
+  if (relative === 'src/infra/infra_module.ts') return true;
+  if (/^src\/infra\/[^/]+\/.+\.ts$/.test(relative)) return true;
   if (/^src\/shared\/[^/]+\/.+\.ts$/.test(relative)) return true;
   if (/^src\/features\/[^/]+\/[^/]+_module\.ts$/.test(relative)) return true;
   if (

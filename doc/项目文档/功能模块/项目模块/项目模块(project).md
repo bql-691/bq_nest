@@ -73,7 +73,7 @@ src/features/project/
 └── project_module.ts
 ```
 
-`project_module.ts` 把 `IProjectRepository` 绑到 `PrismaProjectRepository`，导入 `PlatformModule` 取得 `IEventBus`，并注册 `ProjectSnapshotParser`。
+`project_module.ts` 把 `IProjectRepository` 绑到 `PrismaProjectRepository`，导入 `InfraModule` 取得 `IEventBus`，并注册 `ProjectSnapshotParser`。
 
 ## 功能定义
 

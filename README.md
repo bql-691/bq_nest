@@ -67,10 +67,10 @@ npm run start:dev
 
 ```text
 src/
-├── app/                  # 全库能力：认证、配置、健康检查、HTTP、i18n、Prisma
+├── app/                  # 应用壳：组合根、认证、配置、上下文、健康检查、HTTP、i18n
+├── infra/                # 全局适配器：Prisma、Cache、EventBus
 ├── features/<name>/      # 功能模块：domain/application/infra/presentation/i18n
 ├── shared/               # 跨模块契约、共享内核、端口
-├── app_module.ts
 └── main.ts
 ```
 
@@ -91,6 +91,7 @@ src/
 - `@nestjs/swagger` OpenAPI：`/docs`、`/docs/zh`、`/docs/en`。
 - `@nestjs/throttler` 全局限流、helmet 安全头。
 - 环境变量由 Zod 在启动时校验。
+- `nestjs-cls` 请求上下文：`requestId`、语言、`Actor`，响应带 `X-Request-Id`。
 
 ## 规则与文档
 

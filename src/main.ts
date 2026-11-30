@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
-import { configureApp } from './app/http/configure_app.js';
-import { AppModule } from './app_module.js';
+import { configureApp } from './app/bootstrap/configure_app.js';
+import { AppModule } from './app/app_module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

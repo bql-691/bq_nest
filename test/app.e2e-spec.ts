@@ -4,10 +4,10 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { configureApp } from '../src/app/http/configure_app.js';
-import { PrismaService } from '../src/app/prisma/prisma_service.js';
+import { configureApp } from '../src/app/bootstrap/configure_app.js';
+import { PrismaService } from '../src/infra/prisma/prisma_service.js';
 import { PrismaProjectRepository } from '../src/features/project/infra/persistence/prisma_project_repository.js';
-import { AppModule } from '../src/app_module.js';
+import { AppModule } from '../src/app/app_module.js';
 
 const snapshot = {
   type: 'project/Project',
@@ -50,7 +50,8 @@ describe('auth and projects (e2e)', () => {
   it('registers, logs in, and saves a project snapshot', async () => {
     const server = app.getHttpServer();
 
-    await request(server).get('/health/live').expect(200);
+    const health = await request(server).get('/health/live').expect(200);
+    expect(health.headers['x-request-id']).toBeTruthy();
     await request(server).get('/health/ready').expect(200);
     await request(server).get('/docs').expect(200);
     await request(server).get('/docs/zh').expect(200);
@@ -76,6 +77,7 @@ describe('auth and projects (e2e)', () => {
       .post('/auth/login')
       .send({ username: 'ada', password: 'secret1' })
       .expect(200);
+    expect(login.headers['x-request-id']).toBeTruthy();
     expect(login.body).toMatchObject({
       code: 200,
       message: '成功',

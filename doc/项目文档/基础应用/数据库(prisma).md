@@ -11,11 +11,11 @@
 
 数据库用 Prisma 7 连接 SQLite，并向功能模块提供同一个 `PrismaService`。
 
-| 入口            | 文件                               | 定义                                                                        |
-| --------------- | ---------------------------------- | --------------------------------------------------------------------------- |
-| `PrismaModule`  | `src/app/prisma/prisma_module.ts`  | 提供并导出 `PrismaService`                                                  |
-| `PrismaService` | `src/app/prisma/prisma_service.ts` | 继承生成的 `PrismaClient`。启动时 `$connect`，关闭时 `$disconnect`          |
-| `schema.prisma` | `prisma/schema.prisma`             | 声明 `User`、`Project`、`RefreshToken`。客户端生成到 `src/generated/prisma` |
+| 入口            | 文件                                 | 定义                                                                        |
+| --------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| `PrismaModule`  | `src/infra/prisma/prisma_module.ts`  | 提供并导出 `PrismaService`                                                  |
+| `PrismaService` | `src/infra/prisma/prisma_service.ts` | 继承生成的 `PrismaClient`。启动时 `$connect`，关闭时 `$disconnect`          |
+| `schema.prisma` | `prisma/schema.prisma`               | 声明 `User`、`Project`、`RefreshToken`。客户端生成到 `src/generated/prisma` |
 
 连接地址来自 `DATABASE_URL`。开发适配器是 `PrismaBetterSqlite3`；生产 PostgreSQL 用 `@prisma/adapter-pg` + `pg`（opt-in）。迁移文件在 `prisma/migrations`。`npm run start:dev` 和 `npm run build` 会先执行 `prisma generate`。
 
@@ -29,7 +29,7 @@
 const record = await this.prisma.project.findUnique({ where: { id } });
 ```
 
-功能模块的 `Module` 需要 `imports: [PrismaModule]`，仓储才能拿到 `PrismaService`。
+功能模块的 `Module` 导入 `InfraModule`；`InfraModule` 导出 `PrismaModule`，仓储才能拿到 `PrismaService`。
 
 ## 时序
 

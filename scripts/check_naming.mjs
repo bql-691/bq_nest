@@ -92,8 +92,10 @@ for (const file of walk(path.join(root, 'src'))) {
 
   if (relative.endsWith('_module.ts')) {
     const allowed =
-      relative === 'src/app_module.ts' ||
+      relative === 'src/app/app_module.ts' ||
+      relative === 'src/infra/infra_module.ts' ||
       relative.startsWith('src/app/') ||
+      relative.startsWith('src/infra/') ||
       /^src\/features\/[^/]+\/[^/]+_module\.ts$/.test(relative);
     if (!allowed) violations.push(`${relative}: *Module 只能放在 app/ 或 feature 根目录`);
   }

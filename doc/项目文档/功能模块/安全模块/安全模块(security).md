@@ -74,7 +74,7 @@ src/features/security/
 └── security_module.ts
 ```
 
-`security_module.ts` 导入 `PlatformModule` 取得 `IEventBus`，把 `IUserRepository`、`IRefreshTokenRepository`、`PasswordHasher`、`TokenIssuer` 绑到 Prisma、Argon2id 和 JWT 实现，并把 `PRINCIPAL_READER` 绑到 `JwtPrincipalReader`。模块只导出 `PRINCIPAL_READER`。
+`security_module.ts` 导入 `InfraModule` 取得 `IEventBus`，把 `IUserRepository`、`IRefreshTokenRepository`、`PasswordHasher`、`TokenIssuer` 绑到 Prisma、Argon2id 和 JWT 实现，并把 `PRINCIPAL_READER` 绑到 `JwtPrincipalReader`。模块只导出 `PRINCIPAL_READER`。
 
 `AuthGuard` 在 `src/app/auth`，由 `AppModule` 注册为 `APP_GUARD`。它只依赖 `IPrincipalReader`，不知道 JWT 和用户仓储。
 

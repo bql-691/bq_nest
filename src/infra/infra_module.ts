@@ -2,13 +2,15 @@ import { Module } from '@nestjs/common';
 import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import KeyvRedis from '@keyv/redis';
-import { ICache } from '../../shared/ports/i_cache.js';
-import { IEventBus } from '../../shared/ports/i_event_bus.js';
-import { CacheService } from './cache_service.js';
-import { InProcessEventBus } from './in_process_event_bus.js';
+import { ICache } from '../shared/ports/i_cache.js';
+import { IEventBus } from '../shared/ports/i_event_bus.js';
+import { PrismaModule } from './prisma/prisma_module.js';
+import { CacheService } from './cache/cache_service.js';
+import { InProcessEventBus } from './events/in_process_event_bus.js';
 
 @Module({
   imports: [
+    PrismaModule,
     CacheModule.registerAsync({
       isGlobal: true,
       inject: [ConfigService],
@@ -26,6 +28,6 @@ import { InProcessEventBus } from './in_process_event_bus.js';
     { provide: IEventBus, useClass: InProcessEventBus },
     { provide: ICache, useClass: CacheService },
   ],
-  exports: [IEventBus, ICache],
+  exports: [PrismaModule, IEventBus, ICache],
 })
-export class PlatformModule {}
+export class InfraModule {}

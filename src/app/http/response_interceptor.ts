@@ -1,15 +1,17 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
-import type { Request } from 'express';
-import { I18n, resolveLanguage } from '../i18n/i18n.js';
+import { I18n } from '../i18n/i18n.js';
+import { RequestContextService } from '../context/request_context_service.js';
 import { map, type Observable } from 'rxjs';
 
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
-  constructor(private i18n: I18n) {}
+  constructor(
+    private i18n: I18n,
+    private requestContext: RequestContextService,
+  ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const request = context.switchToHttp().getRequest<Request>();
-    const language = resolveLanguage(request.headers['accept-language']);
+    const language = this.requestContext.language;
     return next.handle().pipe(
       map((data: unknown) => {
         if (isApiBody(data)) return data;

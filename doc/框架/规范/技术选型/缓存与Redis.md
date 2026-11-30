@@ -8,7 +8,7 @@
 
 - 缓存 API 用 `@nestjs/cache-manager` + `cache-manager`。
 - Redis store 用 `@keyv/redis`；与 `cache-manager@7` 配套的是 `@keyv/redis@5` + `keyv@5`。
-- 通过 `app/platform` 的 `ICache` 端口使用；`domain` / `application` 不直接 import 任何 Redis 客户端。
+- 通过 `src/infra` 的 `ICache` 端口使用；`domain` / `application` 不直接 import 任何 Redis 客户端。
 - key 必须带命名空间：`bq_nest:<feature>:<purpose>:<id>`。
 - 每个 key 必须有 TTL；不设永久缓存，除非有明确淘汰策略。
 - 缓存是加速层，不是事实来源；数据库/领域对象仍是权威。

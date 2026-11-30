@@ -111,7 +111,7 @@ for (const file of walk(path.join(root, 'src'))) {
     }
   }
 
-  if (relative.startsWith('src/app/') && relative !== 'src/app_module.ts') {
+  if (relative.startsWith('src/app/') && relative !== 'src/app/app_module.ts') {
     for (const spec of imports) {
       if (/\/features\/[^/]+\/domain\//.test(spec)) add(relative, `app-feature-domain:${spec}`);
     }

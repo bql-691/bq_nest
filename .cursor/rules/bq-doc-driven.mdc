@@ -62,7 +62,7 @@ alwaysApply: true
 
 「允许跨模块」不代替「文档没有问题」和「业务正常」。每个要修改 `src/features/<目录>` 的模块，仍要先有该模块文档的这两句确认。
 
-跨模块之后，仍不 import 其他功能模块的 `infra`。仍不修改 `src/app/http/**`、`src/app/prisma/**`、`src/app/auth/**`、`prisma/schema.prisma`、`prisma/migrations/**`，也不在 `package.json` 增加依赖。
+跨模块之后，仍不 import 其他功能模块的 `infra`。仍不修改 `src/app/http/**`、`src/infra/prisma/**`、`src/app/auth/**`、`prisma/schema.prisma`、`prisma/migrations/**`，也不在 `package.json` 增加依赖。
 
 ## 允许改动
 
@@ -74,7 +74,7 @@ alwaysApply: true
 | ----------------------------------- | ------------------------------------------------------------ |
 | `src/features/<本次功能模块>/**`    | 允许                                                         |
 | 其他 `src/features/<其他目录>/**`   | 不允许。用户已回复「允许跨模块」并写出该目录时，允许         |
-| `src/app_module.ts`                 | 只追加本次模块的 import                                      |
+| `src/app/app_module.ts`                 | 只追加本次模块的 import                                      |
 | 其他 `src/app/**`                   | 不允许                                                       |
 | `src/app/i18n/locales/`             | 只追加本次代码会调用的新 `common` 键。已有键的中文和英文不改 |
 | `test/app.e2e-spec.ts`              | 只追加本次模块的用例                                         |
@@ -96,7 +96,7 @@ alwaysApply: true
 - 时序图中的方法会改变聚合根上的数据，模块主文档的核心模型没有写不变条件。
 - 时序或主文档出现路由，文档没有写登录策略。登录策略只写这两种之一：公开、需登录。公开对应 `@Public()`。
 - 响应里要出现的句子，文档没有写出发原文或消息键。不编写文档里没有的句子。
-- 实现需要修改 `src/app/http/**`、`src/app/prisma/**`、`src/app/auth/**`、`prisma/schema.prisma`、`prisma/migrations/**`，或需要在 `package.json` 增加依赖。
+- 实现需要修改 `src/app/http/**`、`src/infra/prisma/**`、`src/app/auth/**`、`prisma/schema.prisma`、`prisma/migrations/**`，或需要在 `package.json` 增加依赖。
 - 实现需要修改本次功能模块以外的 `src/features/<其他目录>/**`，且用户还没有在「允许跨模块」的回复里写出该目录。
 
 调用其他功能模块时，只调用 `doc/项目文档/项目架构.md` 数据流图里写出的 application 方法、实体和 `Actor`。不 import 其他功能模块的 `infra`。不把 `security`、`project` 的实现复制到本次功能模块。

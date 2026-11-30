@@ -1,38 +1,15 @@
-import {
-  BadRequestException,
-  INestApplication,
-  StandardSchemaValidationPipe,
-} from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
-import helmet from 'helmet';
-import { AppExceptionFilter } from './app_exception_filter.js';
 import { I18n } from '../i18n/i18n.js';
 import type { Language } from '../i18n/language.type.js';
-import { ResponseInterceptor } from './response_interceptor.js';
 
-export function configureApp(app: INestApplication): void {
-  const origin = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  app.use(helmet());
-  app.enableCors({ origin, credentials: true });
-  app.useGlobalPipes(
-    new StandardSchemaValidationPipe({
-      exceptionFactory: (issues) => new BadRequestException(issues.map((issue) => issue.message)),
-    }),
-  );
-  app.useGlobalInterceptors(new ResponseInterceptor(app.get(I18n)));
-
-  const swaggerConfig = new DocumentBuilder()
+export function setupSwagger(app: INestApplication, i18n: I18n): void {
+  const config = new DocumentBuilder()
     .setTitle('bq_nest API')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  const i18n = app.get(I18n);
-  app.useGlobalFilters(new AppExceptionFilter(i18n));
+  const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, localizeDocument(document, i18n, 'zh'));
   SwaggerModule.setup('docs/zh', app, localizeDocument(document, i18n, 'zh'));
   SwaggerModule.setup('docs/en', app, localizeDocument(document, i18n, 'en'));

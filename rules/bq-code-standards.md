@@ -10,7 +10,7 @@
 | -------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `domain`       | 本模块 `domain`，以及 `src/shared/domain`、`src/shared/contracts` 的纯类型                                           |
 | `application`  | 本模块 `domain`，以及 `src/shared/domain`、`src/shared/contracts`、`src/shared/ports`                                |
-| `infra`        | 本模块 `domain`，以及 `src/app/prisma`、`src/app/platform`、`src/shared`                                             |
+| `infra`        | 本模块 `domain`，以及 `src/infra`、`src/shared`                                                                      |
 | `presentation` | 本模块 `application`、`domain`，以及 `src/app/auth`、`src/app/http`、`src/shared/contracts` 和项目架构写出的其他模块 |
 
 `src/app` 不写业务用例。`domain` 不引用 Controller，也不引用 Prisma、Zod、class-validator、class-transformer。没有内容的层不建空目录。

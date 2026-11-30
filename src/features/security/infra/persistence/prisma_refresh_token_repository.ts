@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../app/prisma/prisma_service.js';
+import { PrismaService } from '../../../../infra/prisma/prisma_service.js';
 import { RefreshToken } from '../../domain/entities/refresh_token.js';
 import { IRefreshTokenRepository } from '../../domain/i_infra/repositories/i_refresh_token_repository.js';
 

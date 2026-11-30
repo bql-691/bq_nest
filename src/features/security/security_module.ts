@@ -4,8 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import type { Algorithm, SignOptions } from 'jsonwebtoken';
 import { PRINCIPAL_READER } from '../../app/auth/i_principal_reader.js';
-import { PlatformModule } from '../../app/platform/platform_module.js';
-import { PrismaModule } from '../../app/prisma/prisma_module.js';
+import { InfraModule } from '../../infra/infra_module.js';
 import { SecurityApplication } from './application/security_application.js';
 import { PasswordHasher } from './domain/i_infra/ports/password_hasher.js';
 import { TokenIssuer } from './domain/i_infra/ports/token_issuer.js';
@@ -20,8 +19,7 @@ import { AuthController } from './presentation/auth_controller.js';
 
 @Module({
   imports: [
-    PrismaModule,
-    PlatformModule,
+    InfraModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

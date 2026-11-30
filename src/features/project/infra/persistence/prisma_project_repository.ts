@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../../app/prisma/prisma_service.js';
+import { PrismaService } from '../../../../infra/prisma/prisma_service.js';
 import { AppError } from '../../../../shared/domain/app_error.js';
 import { Document } from '../../domain/entities/document.js';
 import { LineShape } from '../../domain/entities/line_shape.js';

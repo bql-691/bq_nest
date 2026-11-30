@@ -11,7 +11,7 @@ HTTP 把 Nest 应用收成统一响应：
 
 | 入口                  | 文件                                   | 定义                                                         |
 | --------------------- | -------------------------------------- | ------------------------------------------------------------ |
-| `configureApp(app)`   | `src/app/http/configure_app.ts`        | 打开 helmet、CORS、Swagger、Zod 校验，注册过滤器和响应拦截器 |
+| `configureApp(app)`   | `src/app/bootstrap/configure_app.ts`   | 打开 helmet、CORS、Swagger、Zod 校验，注册过滤器和响应拦截器 |
 | `ResponseInterceptor` | `src/app/http/response_interceptor.ts` | 把控制器返回值包进 `code`、`message`、`data`                 |
 | `AppExceptionFilter`  | `src/app/http/app_exception_filter.ts` | 处理 `AppError`、Nest `HttpException` 和未知异常             |
 

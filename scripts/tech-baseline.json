@@ -20,7 +20,8 @@
     "helmet",
     "i18next",
     "reflect-metadata",
-    "rxjs"
+    "rxjs",
+    "nestjs-cls"
   ],
   "dev": [
     "@nestjs/cli",

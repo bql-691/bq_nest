@@ -6,9 +6,10 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { AppError } from '../../shared/domain/app_error.js';
-import { I18n, resolveLanguage } from '../i18n/i18n.js';
+import { I18n } from '../i18n/i18n.js';
+import { RequestContextService } from '../context/request_context_service.js';
 import { httpMessageKeyByStatus } from './http_message_key_by_status.js';
 import { writeError } from './write_error.js';
 
@@ -17,13 +18,15 @@ import { writeError } from './write_error.js';
 export class AppExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(AppExceptionFilter.name);
 
-  constructor(private readonly i18n: I18n) {}
+  constructor(
+    private readonly i18n: I18n,
+    private readonly requestContext: RequestContextService,
+  ) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
-    const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
-    const language = resolveLanguage(request.headers['accept-language']);
+    const language = this.requestContext.language;
 
     if (exception instanceof AppError) {
       writeError(response, {

@@ -4,6 +4,8 @@
 
 - 领域/应用/基础设施/命名向 `bq_react` 的 80/20 约定对齐。
 - 错误模型改为单一 `AppError(status, messageKey, details)` + 一个 `AppExceptionFilter`。
+- `app` 收为应用壳，Prisma/Cache/EventBus 移到 `src/infra`；`app_module` 移入 `src/app`，Swagger 拆到 bootstrap。
+- 用 `nestjs-cls` 提供请求上下文、`X-Request-Id`、语言和 `Actor`，避免 `Scope.REQUEST`。
 - security：`User` 聚合、`Username` / `PasswordHash` / `Roles` 值对象、`PasswordPolicy`、`UserRegisteredEvent`。
 - project：`Project` 聚合、`Document` / `LineShape` / `RectShape` 值对象、`ProjectAccessPolicy`、领域事件。
 - project 应用层增加 Command / Query / ReadModel / Result，DTO + Parser 收口请求。
