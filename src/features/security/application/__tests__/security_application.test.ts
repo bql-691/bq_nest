@@ -3,8 +3,8 @@ import { AppError } from '../../../../shared/domain/app_error.js';
 import { IEventBus } from '../../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../../domain/entities/refresh_token.js';
 import { User } from '../../domain/entities/user.js';
-import { PasswordHasher } from '../../domain/i_infra/ports/password_hasher.js';
-import { TokenIssuer } from '../../domain/i_infra/ports/token_issuer.js';
+import { IPasswordHasher } from '../../domain/i_infra/ports/i_password_hasher.js';
+import { ITokenIssuer } from '../../domain/i_infra/ports/i_token_issuer.js';
 import type { IssuedTokens } from '../../domain/i_infra/ports/issued_tokens.type.js';
 import type { RefreshTokenPayload } from '../../domain/i_infra/ports/refresh_token_payload.type.js';
 import { IRefreshTokenRepository } from '../../domain/i_infra/repositories/i_refresh_token_repository.js';
@@ -34,7 +34,7 @@ class InMemoryUsers extends IUserRepository {
   }
 }
 
-class FakeHasher extends PasswordHasher {
+class FakeHasher extends IPasswordHasher {
   hash(plain: string): Promise<string> {
     return Promise.resolve(`hashed:${plain}`);
   }
@@ -44,7 +44,7 @@ class FakeHasher extends PasswordHasher {
   }
 }
 
-class FakeTokens extends TokenIssuer {
+class FakeTokens extends ITokenIssuer {
   private sequence = 0;
   private readonly refreshTokens = new Map<string, RefreshTokenPayload>();
 

@@ -5,12 +5,12 @@ import { JwtService } from '@nestjs/jwt';
 import type { Algorithm, SignOptions } from 'jsonwebtoken';
 import { AppError } from '../../../../shared/domain/app_error.js';
 import { User } from '../../domain/entities/user.js';
-import { TokenIssuer } from '../../domain/i_infra/ports/token_issuer.js';
+import { ITokenIssuer } from '../../domain/i_infra/ports/i_token_issuer.js';
 import type { IssuedTokens } from '../../domain/i_infra/ports/issued_tokens.type.js';
 import type { RefreshTokenPayload } from '../../domain/i_infra/ports/refresh_token_payload.type.js';
 
 @Injectable()
-export class JwtTokenIssuer extends TokenIssuer {
+export class JwtTokenIssuer extends ITokenIssuer {
   private readonly refreshSecret: string;
   private readonly refreshTtl: NonNullable<SignOptions['expiresIn']>;
   private readonly refreshTtlMs: number;

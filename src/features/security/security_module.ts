@@ -6,8 +6,8 @@ import type { Algorithm, SignOptions } from 'jsonwebtoken';
 import { PRINCIPAL_READER } from '../../app/auth/i_principal_reader.js';
 import { InfraModule } from '../../infra/infra_module.js';
 import { SecurityApplication } from './application/security_application.js';
-import { PasswordHasher } from './domain/i_infra/ports/password_hasher.js';
-import { TokenIssuer } from './domain/i_infra/ports/token_issuer.js';
+import { IPasswordHasher } from './domain/i_infra/ports/i_password_hasher.js';
+import { ITokenIssuer } from './domain/i_infra/ports/i_token_issuer.js';
 import { IRefreshTokenRepository } from './domain/i_infra/repositories/i_refresh_token_repository.js';
 import { IUserRepository } from './domain/i_infra/repositories/i_user_repository.js';
 import { JwtPrincipalReader } from './infra/auth/jwt_principal_reader.js';
@@ -40,8 +40,8 @@ import { AuthController } from './presentation/auth_controller.js';
     SecurityApplication,
     { provide: IUserRepository, useClass: PrismaUserRepository },
     { provide: IRefreshTokenRepository, useClass: PrismaRefreshTokenRepository },
-    { provide: PasswordHasher, useClass: Argon2PasswordHasher },
-    { provide: TokenIssuer, useClass: JwtTokenIssuer },
+    { provide: IPasswordHasher, useClass: Argon2PasswordHasher },
+    { provide: ITokenIssuer, useClass: JwtTokenIssuer },
     { provide: PRINCIPAL_READER, useClass: JwtPrincipalReader },
   ],
   exports: [PRINCIPAL_READER],

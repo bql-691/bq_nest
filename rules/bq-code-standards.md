@@ -50,7 +50,7 @@
 | 控制器   | `*_controller.ts`，类名 `名称Controller`               | `auth_controller.ts`                      |
 | 入参     | `*_dto.ts`，只放在 `presentation/dto`；导出 Zod schema | `login_dto.ts`                            |
 | 仓储实现 | `*_repository.ts`，放在 `infra/persistence`            | `prisma_user_repository.ts`               |
-| 接口     | 抽象类。仓储文件 `i_` 前缀、类名 `I` 前缀              | `i_user_repository.ts`、`IUserRepository` |
+| 接口     | 抽象类。端口文件 `i_` 前缀、类名 `I` 前缀              | `i_user_repository.ts`、`IUserRepository` |
 | 实体     | 业务名文件，类名不加 `Entity` 后缀                     | `user.ts`、`project.ts`、`document.ts`    |
 | 值对象   | 业务名文件，类名不加 `Value` 后缀                      | `project_name.ts`                         |
 | 读模型   | `*_read_model.ts`，类名 `*ReadModel`                   | `user_profile_read_model.ts`              |

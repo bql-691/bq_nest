@@ -1,6 +1,6 @@
 import { hash, verify } from '@node-rs/argon2';
 import { Injectable } from '@nestjs/common';
-import { PasswordHasher } from '../../domain/i_infra/ports/password_hasher.js';
+import { IPasswordHasher } from '../../domain/i_infra/ports/i_password_hasher.js';
 
 const options = {
   memoryCost: 19_456,
@@ -9,7 +9,7 @@ const options = {
 } as const;
 
 @Injectable()
-export class Argon2PasswordHasher extends PasswordHasher {
+export class Argon2PasswordHasher extends IPasswordHasher {
   hash(plain: string): Promise<string> {
     return hash(plain, options);
   }

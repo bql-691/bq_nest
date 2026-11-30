@@ -4,8 +4,8 @@ import { AppError } from '../../../shared/domain/app_error.js';
 import { IEventBus } from '../../../shared/ports/i_event_bus.js';
 import { RefreshToken } from '../domain/entities/refresh_token.js';
 import { User } from '../domain/entities/user.js';
-import { PasswordHasher } from '../domain/i_infra/ports/password_hasher.js';
-import { TokenIssuer } from '../domain/i_infra/ports/token_issuer.js';
+import { IPasswordHasher } from '../domain/i_infra/ports/i_password_hasher.js';
+import { ITokenIssuer } from '../domain/i_infra/ports/i_token_issuer.js';
 import { IRefreshTokenRepository } from '../domain/i_infra/repositories/i_refresh_token_repository.js';
 import { IUserRepository } from '../domain/i_infra/repositories/i_user_repository.js';
 import { PasswordPolicy } from '../domain/services/policies/password_policy.js';
@@ -24,8 +24,8 @@ import type { LoginResult } from './results/login_result.js';
 export class SecurityApplication {
   constructor(
     private userRepository: IUserRepository,
-    private passwordHasher: PasswordHasher,
-    private tokenIssuer: TokenIssuer,
+    private passwordHasher: IPasswordHasher,
+    private tokenIssuer: ITokenIssuer,
     private refreshTokenRepository: IRefreshTokenRepository,
     private eventBus: IEventBus,
   ) {}

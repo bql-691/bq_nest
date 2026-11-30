@@ -46,8 +46,8 @@ src/features/security/
 │   │       └── password_policy.ts
 │   ├── i_infra/
 │   │   ├── ports/
-│   │   │   ├── password_hasher.ts
-│   │   │   └── token_issuer.ts
+│   │   │   ├── i_password_hasher.ts
+│   │   │   └── i_token_issuer.ts
 │   │   └── repositories/
 │   │       ├── i_refresh_token_repository.ts
 │   │       └── i_user_repository.ts
@@ -74,7 +74,7 @@ src/features/security/
 └── security_module.ts
 ```
 
-`security_module.ts` 导入 `InfraModule` 取得 `IEventBus`，把 `IUserRepository`、`IRefreshTokenRepository`、`PasswordHasher`、`TokenIssuer` 绑到 Prisma、Argon2id 和 JWT 实现，并把 `PRINCIPAL_READER` 绑到 `JwtPrincipalReader`。模块只导出 `PRINCIPAL_READER`。
+`security_module.ts` 导入 `InfraModule` 取得 `IEventBus`，把 `IUserRepository`、`IRefreshTokenRepository`、`IPasswordHasher`、`ITokenIssuer` 绑到 Prisma、Argon2id 和 JWT 实现，并把 `PRINCIPAL_READER` 绑到 `JwtPrincipalReader`。模块只导出 `PRINCIPAL_READER`。
 
 `AuthGuard` 在 `src/app/auth`，由 `AppModule` 注册为 `APP_GUARD`。它只依赖 `IPrincipalReader`，不知道 JWT 和用户仓储。
 
@@ -128,14 +128,14 @@ src/features/security/
 sequenceDiagram
   participant AuthController
   participant SecurityApplication
-  participant TokenIssuer
+  participant ITokenIssuer
   participant IRefreshTokenRepository
 
   AuthController->>SecurityApplication: refresh(RefreshTokenCommand)
-  SecurityApplication->>TokenIssuer: verifyRefresh(token)
+  SecurityApplication->>ITokenIssuer: verifyRefresh(token)
   SecurityApplication->>IRefreshTokenRepository: findById(jti)
   SecurityApplication->>IRefreshTokenRepository: revoke(old, new)
-  SecurityApplication->>TokenIssuer: issue(user)
+  SecurityApplication->>ITokenIssuer: issue(user)
   SecurityApplication->>IRefreshTokenRepository: save(new)
 ```
 
@@ -152,8 +152,8 @@ sequenceDiagram
 | `PasswordPolicy`          | `src/features/security/domain/services/policies/password_policy.ts`               | 密码至少 6 个字符                                                           |
 | `UserProfileReadModel`    | `src/features/security/application/read_models/user_profile_read_model.ts`        | 对外的用户。只有 `id`、`username`、`roles`                                  |
 | `IUserRepository`         | `src/features/security/domain/i_infra/repositories/i_user_repository.ts`          | `findByUsername`、`findById`、`save`                                        |
-| `PasswordHasher`          | `src/features/security/domain/i_infra/ports/password_hasher.ts`                   | `hash`、`verify`                                                            |
-| `TokenIssuer`             | `src/features/security/domain/i_infra/ports/token_issuer.ts`                      | `issue(user)` 返回 access/refresh；`verifyRefresh(token)` 返回 `sub`、`jti` |
+| `IPasswordHasher`         | `src/features/security/domain/i_infra/ports/i_password_hasher.ts`                 | `hash`、`verify`                                                            |
+| `ITokenIssuer`            | `src/features/security/domain/i_infra/ports/i_token_issuer.ts`                    | `issue(user)` 返回 access/refresh；`verifyRefresh(token)` 返回 `sub`、`jti` |
 | `RefreshToken`            | `src/features/security/domain/entities/refresh_token.ts`                          | refresh 记录：`id`、`userId`、`expiresAt`、`revokedAt`                      |
 | `IRefreshTokenRepository` | `src/features/security/domain/i_infra/repositories/i_refresh_token_repository.ts` | `save`、`findById`、`revoke`、`revokeAllForUser`                            |
 | `LoginResult`             | `src/features/security/application/results/login_result.ts`                       | `{ accessToken, refreshToken, user: UserProfileReadModel }`                 |
@@ -206,22 +206,22 @@ sequenceDiagram
   participant AuthController
   participant SecurityApplication
   participant IUserRepository
-  participant PasswordHasher
-  participant TokenIssuer
+  participant IPasswordHasher
+  participant ITokenIssuer
   participant UserProfileReadModel
 
   AuthController->>SecurityApplication: login(LoginCommand)
   SecurityApplication->>IUserRepository: findByUsername
-  SecurityApplication->>PasswordHasher: verify
-  SecurityApplication->>TokenIssuer: issue
+  SecurityApplication->>IPasswordHasher: verify
+  SecurityApplication->>ITokenIssuer: issue
   SecurityApplication->>UserProfileReadModel: fromEntity(user)
 ```
 
-`AuthController.login` 把 Zod `LoginDto` 收成 `LoginCommand`。用例按去掉空白后的用户名查找用户，再用 Argon2id `PasswordHasher.verify` 核对 `user.passwordHashValue.value`。用户不存在或口令不对时抛出 `AppError.unauthorized('security.err_invalid_credentials')`。通过对后，`TokenIssuer.issue` 签发 access/refresh，保存 `RefreshToken` 记录，`UserProfileReadModel.fromEntity` 形成 `user`。
+`AuthController.login` 把 Zod `LoginDto` 收成 `LoginCommand`。用例按去掉空白后的用户名查找用户，再用 Argon2id `IPasswordHasher.verify` 核对 `user.passwordHashValue.value`。用户不存在或口令不对时抛出 `AppError.unauthorized('security.err_invalid_credentials')`。通过对后，`ITokenIssuer.issue` 签发 access/refresh，保存 `RefreshToken` 记录，`UserProfileReadModel.fromEntity` 形成 `user`。
 
 `JwtTokenIssuer` 把 `sub`、`username`、`roles`、`typ=access` 写入 access token，把 `sub`、`typ=refresh`、`jti` 写入 refresh token。`sub` 是用户 `id`，`jti` 对应 `RefreshToken.id`。签发和校验都带 `iss`、`aud`、`alg`。
 
-`register` 先用 `Username.create` 校验用户名，再 `PasswordPolicy.assertValid`，再 `findByUsername` 查重。通过后 Argon2id `PasswordHasher.hash`，用 `User.register` 创建聚合，`IUserRepository.save` 后把 `pullEvents` 交给 `IEventBus`。`me` 用 `findById`。用户已经不存在时抛出 401，消息是「登录已失效」。
+`register` 先用 `Username.create` 校验用户名，再 `PasswordPolicy.assertValid`，再 `findByUsername` 查重。通过后 Argon2id `IPasswordHasher.hash`，用 `User.register` 创建聚合，`IUserRepository.save` 后把 `pullEvents` 交给 `IEventBus`。`me` 用 `findById`。用户已经不存在时抛出 401，消息是「登录已失效」。
 
 ### 鉴权
 
