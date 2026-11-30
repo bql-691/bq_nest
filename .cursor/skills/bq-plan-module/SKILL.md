@@ -9,7 +9,7 @@ description: 在写功能模块代码前，先按 DDD 拆出聚合、不变量�
 2. 确认这是新模块、已有模块新增用例，还是基础应用迭代。
 3. 写清边界：
    - 聚合根和内部对象；
-   - 每个不变量和失败时的 `DomainError` kind/messageKey；
+   - 每个不变量和失败时的 `AppError` status/messageKey；
    - Command / Query / ReadModel / Result；
    - 需要的端口（仓储、哈希、令牌、时钟、事件总线、缓存、队列）；
    - 领域事件（过去式）；

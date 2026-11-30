@@ -25,7 +25,7 @@ description: 按功能模块文档、允许改动表和代码硬约束审核一�
 
 - 时序图上的方法在代码中没有同名实现，或响应里的句子在用户请求里写出路径的文档和模块主文档中都没有原文或消息键。
 - 同一次 diff 修改了另一个 `src/features/<目录>` 或另一篇正式文档，且用户的「允许跨模块」回复里没有写出该路径。
-- `git diff` 中有路径不在 `rules/bq-doc-driven.md` 的允许表里，或实现一篇功能模块文档时修改了 `src/app/http/**`、`src/app/prisma/**`、`src/app/auth/**`。
+- `git diff` 中有路径不在 `rules/bq-doc-driven.md` 的允许表里，或实现一篇功能模块文档时修改了 `src/app/http/**`、`src/infra/prisma/**`、`src/app/auth/**`。
 - 分层、`@Injectable()`、`{ provide, useClass }`、文案的 `zh_cn.ts` / `en_us.ts` 或 `.js` 后缀与 `rules/bq-code-standards.md` 不一致。
 - 聚合根以外的代码直接修改聚合根内部的实体。
 - 没有跑本次功能模块的单元测试。改动了控制器、过滤器或 `test/app.e2e-spec.ts` 时，没有跑 `npm run test:e2e`。
