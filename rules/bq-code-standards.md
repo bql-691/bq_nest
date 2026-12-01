@@ -23,6 +23,14 @@
 
 用例失败时抛 `AppError.notFound('...')`。用例不组装 `{ code, message, data }`。
 
+## 文件规模与注释
+
+- 文件规模阈值见 `doc/框架/规范/代码边界/文件规模.md`，由 `npm run check:size` 校验。
+- 公开文件头、导出类型/类/函数必须有中文注释；历史文件见 `scripts/comment-baseline.json`。
+- 新增文件不能继续扩大 comment baseline；重写历史文件时逐步移除对应豁免。
+- 查询、映射、指标、投影、事务不要挤在一个 repository 或 writer 中；超过阈值先拆职责，再调整阈值。
+- 契约包按业务能力分目录，不把所有类型塞进单个静态文件；规则见 `doc/框架/规范/代码边界/契约结构.md`。
+
 ## 注入与入口
 
 - 用例、仓储使用 `@Injectable()`，并写入所在 `Module` 的 `providers`。模块内默认单例。不要在用例里 `new` 仓储。

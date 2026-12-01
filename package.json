@@ -23,12 +23,14 @@
     "prepare": "husky",
     "check:structure": "node scripts/check_structure.mjs",
     "check:naming": "node scripts/check_naming.mjs",
-    "check": "npm run format:check && npm run lint && npm run check:structure && npm run check:naming && npm run check:architecture && npm run check:docs && npm run check:i18n && npm run check:tech",
+    "check": "npm run format:check && npm run lint && npm run check:structure && npm run check:naming && npm run check:architecture && npm run check:size && npm run check:comments && npm run check:docs && npm run check:i18n && npm run check:tech",
     "check:full": "npm run check && npm run test && npm run build",
     "check:architecture": "node scripts/check_architecture.mjs",
     "check:docs": "node scripts/check_docs.mjs",
     "check:i18n": "node scripts/check_i18n.mjs",
-    "check:tech": "node scripts/check_tech.mjs"
+    "check:tech": "node scripts/check_tech.mjs",
+    "check:size": "node scripts/check_file_size.mjs",
+    "check:comments": "node scripts/check_comments.mjs"
   },
   "dependencies": {
     "@keyv/redis": "^5.1.6",

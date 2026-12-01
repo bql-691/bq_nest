@@ -53,15 +53,15 @@ npm run start:dev
 
 常用命令：
 
-| 命令                 | 作用                                                   |
-| -------------------- | ------------------------------------------------------ |
-| `npm run start:dev`  | 监听模式启动                                           |
-| `npm run build`      | 生成 Prisma 客户端并构建                               |
-| `npm test`           | 单元测试                                               |
-| `npm run test:e2e`   | 端到端测试                                             |
-| `npm run check`      | 格式、lint、结构、命名、分层、文档、i18n、技术基线检查 |
-| `npm run check:full` | `check` + 单测 + 构建                                  |
-| `npm run format`     | Prettier 格式化                                        |
+| 命令                 | 作用                                                                       |
+| -------------------- | -------------------------------------------------------------------------- |
+| `npm run start:dev`  | 监听模式启动                                                               |
+| `npm run build`      | 生成 Prisma 客户端并构建                                                   |
+| `npm test`           | 单元测试                                                                   |
+| `npm run test:e2e`   | 端到端测试                                                                 |
+| `npm run check`      | 格式、lint、结构、命名、分层、文件规模、中文注释、文档、i18n、技术基线检查 |
+| `npm run check:full` | `check` + 单测 + 构建                                                      |
+| `npm run format`     | Prettier 格式化                                                            |
 
 ## 目录
 
@@ -105,4 +105,4 @@ src/
 - [代码硬约束](rules/bq-code-standards.md)
 - [模块文档](doc/项目文档/功能模块)
 
-提交前会跑 `format:check`、`lint`、`check:structure`、`check:naming`、`check:architecture`、`check:docs`、`check:i18n`、`check:tech`。失败就修，不使用 `--no-verify`。
+提交前会跑 `format:check`、`lint`、`check:structure`、`check:naming`、`check:architecture`、`check:size`、`check:comments`、`check:docs`、`check:i18n`、`check:tech`。失败就修，不使用 `--no-verify`。

@@ -73,6 +73,9 @@ for (const file of walk(path.join(root, 'src'))) {
       const other = /\/features\/([^/]+)\//.exec(spec);
       if (other && other[1] !== feature) add(relative, `domain-cross-feature:${spec}`);
       if (spec.includes('/app/')) add(relative, `domain-forbidden-import:${spec}`);
+      if (spec.includes('/generated/') || spec.startsWith('@prisma/')) {
+        add(relative, `domain-forbidden-import:${spec}`);
+      }
     }
   }
 
@@ -89,6 +92,11 @@ for (const file of walk(path.join(root, 'src'))) {
         add(relative, `application-forbidden-import:${spec}`);
       }
       if (spec.includes('/infra/')) add(relative, `application-forbidden-import:${spec}`);
+      if (spec.includes('/app/') || spec.includes('/presentation/')) {
+        add(relative, `application-forbidden-import:${spec}`);
+      }
+      const other = /\/features\/([^/]+)\//.exec(spec);
+      if (other && other[1] !== feature) add(relative, `application-cross-feature:${spec}`);
     }
     const common = /import\s*\{([^}]+)\}\s*from\s*['"]@nestjs\/common['"]/.exec(text);
     if (common) {
@@ -105,6 +113,8 @@ for (const file of walk(path.join(root, 'src'))) {
   if (layer === 'presentation') {
     for (const spec of imports) {
       if (spec.includes('/infra/')) add(relative, `presentation-forbidden-import:${spec}`);
+      const other = /\/features\/([^/]+)\//.exec(spec);
+      if (other && other[1] !== feature) add(relative, `presentation-cross-feature:${spec}`);
     }
     if (/@Body\([^)]*\)\s*\w+\s*:\s*unknown/.test(text)) {
       add(relative, 'presentation-unknown-body');
@@ -113,13 +123,28 @@ for (const file of walk(path.join(root, 'src'))) {
 
   if (relative.startsWith('src/app/') && relative !== 'src/app/app_module.ts') {
     for (const spec of imports) {
-      if (/\/features\/[^/]+\/domain\//.test(spec)) add(relative, `app-feature-domain:${spec}`);
+      if (/\/features\/[^/]+\//.test(spec)) add(relative, `app-feature:${spec}`);
+    }
+  }
+
+  if (relative.startsWith('src/infra/')) {
+    for (const spec of imports) {
+      if (spec.includes('/app/') || spec.includes('/features/')) {
+        add(relative, `infra-forbidden-import:${spec}`);
+      }
+    }
+  }
+
+  if (layer === 'infra') {
+    for (const spec of imports) {
+      const other = /\/features\/([^/]+)\//.exec(spec);
+      if (other && other[1] !== feature) add(relative, `infra-cross-feature:${spec}`);
     }
   }
 
   if (relative.startsWith('src/shared/')) {
     for (const spec of imports) {
-      if (spec.includes('/app/') || spec.includes('/features/')) {
+      if (spec.includes('/app/') || spec.includes('/features/') || spec.includes('/infra/')) {
         add(relative, `shared-forbidden-import:${spec}`);
       }
     }
