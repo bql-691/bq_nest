@@ -32,5 +32,7 @@ description: 按功能模块文档、允许改动表和代码硬约束审核一�
 - 没有跑 `npm run check:size` / `npm run check:comments`，或新增文件继续扩大 `scripts/comment-baseline.json`。
 - repository/writer 同时承担查询、映射、指标、投影、事务等多种职责，超过 `doc/框架/规范/代码边界/文件规模.md` 的阈值。
 - 契约包继续把多个能力塞进单个静态文件，或新增公开类型没有中文注释。
+- Infra 出现 `queries/mappers/projections/metrics` 目录，或出现 `*Query/*Mapper/*Projection/*Metrics/*Writer` 文件。
+- Gateway/Repository 接口没有放在 `domain/i_infra`，或 Infra 反向依赖 application/presentation。
 
 `doc/项目文档/代码撰写规范.md` 和本次文档都没有要求的空行、注释用词，不列为必须修改。文档原文与代码不一致时，列出原文和代码，询问「是否更新文档？」。用户回复「更新文档」之前，不改 `doc/`，也不改 `src/`。

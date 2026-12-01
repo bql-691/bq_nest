@@ -113,6 +113,35 @@ for (const file of walk(path.join(root, 'src'))) {
   if (relative.endsWith('_service.ts') && relative.includes('/application/')) {
     violations.push(`${relative}: application 使用 *Application，不新增 *Service`);
   }
+
+  if (relative.endsWith('_gateway.ts')) {
+    const isInterface = path.basename(relative).startsWith('i_');
+    const allowed = isInterface
+      ? relative.includes('/domain/i_infra/gateways/')
+      : relative.includes('/infra/persistence/');
+    if (!allowed) {
+      violations.push(
+        `${relative}: I*Gateway 放 domain/i_infra/gateways；*Gateway 实现放 infra/persistence`,
+      );
+    }
+  }
+
+  if (relative.endsWith('_convertor.ts') && !relative.includes('/infra/persistence/')) {
+    violations.push(`${relative}: *Convertor 只放 infra/persistence`);
+  }
+
+  if (relative.includes('/infra/')) {
+    const forbidden = [
+      ['_query.ts', '*Query 只放 application/queries，不放 infra'],
+      ['_mapper.ts', '*Mapper 不属于 infra；持久化转换用 *Convertor'],
+      ['_projection.ts', '*Projection 不是默认 infra 角色；异步投影用 *Worker，其他走 ADR'],
+      ['_metrics.ts', '*Metrics 属于 application/read_models 或 domain/services，不放 infra'],
+      ['_writer.ts', '*Writer 不是默认 infra 角色；用 *Gateway/*Repository 或 *Worker'],
+    ];
+    for (const [suffix, message] of forbidden) {
+      if (relative.endsWith(suffix)) violations.push(`${relative}: ${message}`);
+    }
+  }
 }
 
 if (violations.length > 0) {

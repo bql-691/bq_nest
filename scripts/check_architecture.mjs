@@ -137,6 +137,9 @@ for (const file of walk(path.join(root, 'src'))) {
 
   if (layer === 'infra') {
     for (const spec of imports) {
+      if (spec.includes('/application/') || spec.includes('/presentation/')) {
+        add(relative, `infra-forbidden-import:${spec}`);
+      }
       const other = /\/features\/([^/]+)\//.exec(spec);
       if (other && other[1] !== feature) add(relative, `infra-cross-feature:${spec}`);
     }

@@ -15,7 +15,7 @@
 
 `src/app` 不写业务用例。`domain` 不引用 Controller，也不引用 Prisma、Zod、class-validator、class-transformer。没有内容的层不建空目录。
 
-仓储接口放在 `domain/i_infra/repositories`，端口放在 `domain/i_infra/ports`。接口只表达聚合操作，不出现 SQL，返回值是领域对象。
+仓储接口放在 `domain/i_infra/repositories`，Gateway 接口放在 `domain/i_infra/gateways`，其他端口放在 `domain/i_infra/ports`。接口只表达业务能力，不出现 SQL；repository 返回领域对象，gateway 返回领域查询模型。
 
 聚合根是外部唯一可以修改的实体。Controller 和其他模块不绕过聚合根改内部实体。
 
@@ -39,6 +39,9 @@
 - 副作用 import 放在文件最上方，单独成行。类型使用 `import type`。
 - 注入字段用完整类型名的小驼峰：`projectRepository`、`passwordHasher`、`securityApplication`；不写 `projects`、`hasher`、`app`、`repo`。
 - 模块只导出跨模块契约，例如 `PRINCIPAL_READER`；不导出 `I*Repository`。
+- Query、ReadModel 在 application；Infra 实现 Domain 的 Gateway/Repository。
+- Infra 的持久化转换用 `*Convertor`，只放 `infra/persistence`；不建 `*Mapper`。
+- Infra 不建 `queries/mappers/projections/metrics` 目录；异步投影放 `infra/workers`。
 
 ## 路由与文案
 
