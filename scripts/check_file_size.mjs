@@ -22,6 +22,8 @@ function limitFor(relative) {
   if (/\/infra\/[^/]+_repository\.ts$/.test(relative)) return 220;
   if (/\/infra\/[^/]+_gateway\.ts$/.test(relative)) return 220;
   if (/\/infra\/[^/]+_convertor\.ts$/.test(relative)) return 120;
+  if (/\/infra\/workers\/[^/]+_projector\.ts$/.test(relative)) return 180;
+  if (/\/infra\/workers\/projections\/[^/]+_projection\.ts$/.test(relative)) return 180;
   if (/\/presentation\/[^/]+_controller\.ts$/.test(relative)) return 160;
   return 240;
 }

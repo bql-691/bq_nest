@@ -41,7 +41,7 @@
 - 模块只导出跨模块契约，例如 `PRINCIPAL_READER`；不导出 `I*Repository`。
 - Query、ReadModel 在 application；Infra 实现 Domain 的 Gateway/Repository。
 - Infra 的持久化转换用 `*Convertor`，只放 `infra/persistence`；不建 `*Mapper`。
-- Infra 不建 `queries/mappers/projections/metrics` 目录；异步投影放 `infra/workers`。
+- Infra 不建 `queries/mappers/metrics` 目录；异步投影放 `infra/workers/<name>_projector.ts` + `infra/workers/projections/*_projection.ts`。
 
 ## 路由与文案
 

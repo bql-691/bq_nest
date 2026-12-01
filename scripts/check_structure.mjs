@@ -62,6 +62,7 @@ const featureSubdirs = new Set([
   'infra/acl/parsers',
   'infra/acl/formatters',
   'infra/workers',
+  'infra/workers/projections',
   'infra/ports',
   'infra/telemetry',
   'infra/crypto',

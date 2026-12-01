@@ -130,13 +130,20 @@ for (const file of walk(path.join(root, 'src'))) {
     violations.push(`${relative}: *Convertor 只放 infra/persistence`);
   }
 
+  if (relative.endsWith('_projector.ts') && !relative.includes('/infra/workers/')) {
+    violations.push(`${relative}: *Projector 只放 infra/workers`);
+  }
+
+  if (relative.endsWith('_projection.ts') && !relative.includes('/infra/workers/')) {
+    violations.push(`${relative}: *Projection 只放 infra/workers/projections`);
+  }
+
   if (relative.includes('/infra/')) {
     const forbidden = [
       ['_query.ts', '*Query 只放 application/queries，不放 infra'],
       ['_mapper.ts', '*Mapper 不属于 infra；持久化转换用 *Convertor'],
-      ['_projection.ts', '*Projection 不是默认 infra 角色；异步投影用 *Worker，其他走 ADR'],
       ['_metrics.ts', '*Metrics 属于 application/read_models 或 domain/services，不放 infra'],
-      ['_writer.ts', '*Writer 不是默认 infra 角色；用 *Gateway/*Repository 或 *Worker'],
+      ['_writer.ts', '*Writer 不是默认 infra 角色；用 *Gateway/*Repository 或 *Projector'],
     ];
     for (const [suffix, message] of forbidden) {
       if (relative.endsWith(suffix)) violations.push(`${relative}: ${message}`);
