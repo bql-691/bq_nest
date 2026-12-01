@@ -19,6 +19,7 @@
 - 新增 `bq-tech-gates`、`bq-dev-gates`、`bq-workflow` 规则和 `bq-plan-module`、`bq-test-module`、`bq-tech-select` 技能。
 - `CurrentUserReadModel` / `GetCurrentUserQuery` 改为 `UserProfileReadModel` / `GetUserProfileQuery`；`@CurrentUser()` 装饰器和 `Actor` 保持不变。
 - `create.sh` 支持 `--no-doc` / `--no-rules`，并保留门禁脚本。
+- `create.sh` 在改名后重新格式化生成物，修复默认生成项目 `npm run check` 的 `format:check` 失败；新增 `check:generator` 生成物回归检查。
 - 新增 `VERSION` / `CHANGELOG.md`，版本升至 `0.1.0`。
 - 请求校验从 class-validator/class-transformer 切到 **Zod 4 + `StandardSchemaValidationPipe`**。
 - 口令从 bcrypt 切到 **Argon2id（`@node-rs/argon2`）**。

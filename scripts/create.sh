@@ -10,12 +10,15 @@ REPO="bq_nest"
 REF="${BQ_REF:-main}"
 NO_DOC=0
 NO_RULES=0
+SKIP_INSTALL=0
+TEMPLATE_ROOT=""
 
 usage() {
   echo "远程: curl -fsSL ${HOST}/${OWNER}/${REPO}/raw/branch/${REF}/scripts/create.sh | bash -s -- [--no-doc] [--no-rules] <项目名>" >&2
-  echo "本地: bash scripts/create.sh local [--no-doc] [--no-rules] <目录>" >&2
-  echo "--no-doc    不带 doc 目录及其内部文件" >&2
-  echo "--no-rules  不带 rules、skills，以及 .cursor 中的副本" >&2
+  echo "本地: bash scripts/create.sh local [--no-doc] [--no-rules] [--skip-install] <目录>" >&2
+  echo "--no-doc       不带 doc 目录及其内部文件" >&2
+  echo "--no-rules     不带 rules、skills，以及 .cursor 中的副本" >&2
+  echo "--skip-install 只生成本地文件，不安装依赖、不生成 Prisma 客户端（测试用）" >&2
   echo "项目名需为小写字母开头，只含小写字母、数字和连字符" >&2
 }
 
@@ -67,29 +70,70 @@ NODE
   fi
 }
 
+prune_generator_script() {
+  local dest="$1"
+  node --input-type=module - "$dest/package.json" <<'NODE'
+import fs from 'node:fs';
+
+const file = process.argv[2];
+const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+if (!pkg.scripts?.['check:generator']) process.exit(0);
+delete pkg.scripts['check:generator'];
+fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+NODE
+}
+
+format_project() {
+  local dest="$1"
+  if [[ -x "$dest/node_modules/.bin/prettier" ]]; then
+    (cd "$dest" && npm run format >/dev/null)
+  elif [[ -n "$TEMPLATE_ROOT" && -f "$TEMPLATE_ROOT/node_modules/prettier/bin/prettier.cjs" ]]; then
+    (cd "$dest" && node "$TEMPLATE_ROOT/node_modules/prettier/bin/prettier.cjs" --write . >/dev/null)
+  else
+    echo "需要 Prettier：先在模板仓库执行 npm install，或去掉 --skip-install" >&2
+    exit 1
+  fi
+  echo "已格式化生成文件"
+}
+
 finish_project() {
   local name="$1"
   local dest="$2"
+  dest="$(cd "$dest" && pwd)"
   node "$dest/scripts/apply-name.mjs" "$name" "$dest"
-  rm -f "$dest/scripts/create.sh" "$dest/scripts/apply-name.mjs"
+  rm -f "$dest/scripts/create.sh" "$dest/scripts/apply-name.mjs" "$dest/scripts/check_generator.sh"
   omit_optional "$dest"
+  prune_generator_script "$dest"
   cp "$dest/.env.example" "$dest/.env"
   git init -b main "$dest" >/dev/null
   (
     cd "$dest"
-    npm install
-    npx prisma generate
-    npx prisma migrate deploy
+    if [[ "$SKIP_INSTALL" == 1 ]]; then
+      format_project "$dest"
+    else
+      npm install
+      format_project "$dest"
+      npx prisma generate
+      npx prisma migrate deploy
+    fi
   )
   echo "项目已创建: $dest"
   echo "包名已替换为 ${name}_nest"
-  echo "已复制 .env，并生成 Prisma 客户端和数据库"
+  if [[ "$SKIP_INSTALL" == 1 ]]; then
+    echo "已跳过依赖安装、Prisma 客户端和数据库生成"
+  else
+    echo "已复制 .env，并生成 Prisma 客户端和数据库"
+  fi
   echo "下一步: cd $dest && npm run start:dev"
 }
 
 create_remote() {
   local name="$1"
   require_name "$name"
+  if [[ "$SKIP_INSTALL" == 1 ]]; then
+    echo "--skip-install 只用于本地模式" >&2
+    exit 1
+  fi
   if [[ -e "$name" ]]; then
     echo "目录已存在: $name" >&2
     exit 1
@@ -146,6 +190,7 @@ create_local() {
 
   local source parent name dest
   source="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  TEMPLATE_ROOT="$source"
   parent="$(dirname "$dest_arg")"
   if [[ ! -d "$parent" ]]; then
     echo "上级目录不存在: $parent" >&2
@@ -186,6 +231,7 @@ for arg in "$@"; do
   case "$arg" in
     --no-doc) NO_DOC=1 ;;
     --no-rules) NO_RULES=1 ;;
+    --skip-install) SKIP_INSTALL=1 ;;
     --) ;;
     *) positionals+=("$arg") ;;
   esac
