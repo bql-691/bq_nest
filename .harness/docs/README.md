@@ -1,0 +1,23 @@
+# bq_nest 框架文档
+
+本目录属于 **bq_nest 框架仓**，承载 bq_nest 框架准入文档。`bq_project_standards` 仍是未完成迁移的完整来源，旧文件在最终退役前保留。
+
+## 1. 来源与归属
+
+| 项 | 值 |
+| --- | --- |
+| 源仓库 | `bq_project_standards`（源标准 `0.42.0`，源提交 `9a2194b6`） |
+| 迁移阶段 | 框架文档第二阶段（2026-12-16） |
+| 旧源状态 | 保留；未删除、未修改 |
+| 机器登记 | harness `frameworks/index.json` 的 `bq_nest`，`doc` 指向本目录 `framework.md` |
+| 迁移映射 | [MIGRATION](../../../../bq-standard-harness/docs/process/MIGRATION.md) |
+
+## 2. 文件
+
+- [framework.md](framework.md)：bq_nest 框架准入文档（定位、创建、固定基线、架构规则、系统约束、升级、雷达）。
+
+## 3. 边界
+
+- 本目录只放文档。`.harness/` 下当前没有 bq_nest policy pack、checks、conformance 或 framework manifest；行为与门禁实现未改变。
+- 框架仓 `doc/`、`rules/`、`skills/` 仍留在仓根；`framework.md` 中的链接指向这些原位文件。
+- harness 全局框架登记说明在 [frameworks/docs/README.md](../../../../bq-standard-harness/frameworks/docs/README.md)；框架路径解析说明见 [frameworks/README.md](../../../../bq-standard-harness/frameworks/README.md)。
