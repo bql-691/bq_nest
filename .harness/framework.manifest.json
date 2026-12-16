@@ -1,0 +1,8 @@
+{
+  "protocol": "bq-framework/1",
+  "id": "bq_nest",
+  "version": "v0.1.0",
+  "kind": "server",
+  "owns": ["src/**"],
+  "gates": []
+}

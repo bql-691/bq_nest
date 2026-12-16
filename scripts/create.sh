@@ -11,14 +11,18 @@ REF="${BQ_REF:-main}"
 NO_DOC=0
 NO_RULES=0
 SKIP_INSTALL=0
+NO_INSTALL=0
+NO_GIT=0
 TEMPLATE_ROOT=""
 
 usage() {
-  echo "远程: curl -fsSL ${HOST}/${OWNER}/${REPO}/raw/branch/${REF}/scripts/create.sh | bash -s -- [--no-doc] [--no-rules] <项目名>" >&2
-  echo "本地: bash scripts/create.sh local [--no-doc] [--no-rules] [--skip-install] <目录>" >&2
+  echo "远程: curl -fsSL ${HOST}/${OWNER}/${REPO}/raw/branch/${REF}/scripts/create.sh | bash -s -- [--no-doc] [--no-rules] [--no-install] [--no-git] <项目名>" >&2
+  echo "本地: bash scripts/create.sh local [--no-doc] [--no-rules] [--skip-install] [--no-install] [--no-git] <目录>" >&2
   echo "--no-doc       不带 doc 目录及其内部文件" >&2
   echo "--no-rules     不带 rules、skills，以及 .cursor 中的副本" >&2
-  echo "--skip-install 只生成本地文件，不安装依赖、不生成 Prisma 客户端（测试用）" >&2
+  echo "--skip-install 只生成本地文件，不安装依赖、不生成 Prisma 客户端/数据库（仍格式化，测试用）" >&2
+  echo "--no-install   不安装依赖、不生成 Prisma 客户端/数据库、不格式化（脚手架用，不需要 Prettier）" >&2
+  echo "--no-git       跳过 git init 并移除 .git" >&2
   echo "项目名需为小写字母开头，只含小写字母、数字和连字符" >&2
 }
 
@@ -100,18 +104,30 @@ finish_project() {
   local name="$1"
   local dest="$2"
   dest="$(cd "$dest" && pwd)"
+  rm -rf "$dest/.harness"
   node "$dest/scripts/apply-name.mjs" "$name" "$dest"
   rm -f "$dest/scripts/create.sh" "$dest/scripts/apply-name.mjs" "$dest/scripts/check_generator.sh"
   omit_optional "$dest"
   prune_generator_script "$dest"
   cp "$dest/.env.example" "$dest/.env"
-  git init -b main "$dest" >/dev/null
+  if [[ "$NO_GIT" == 1 ]]; then
+    rm -rf "$dest/.git"
+    echo "已跳过 git init"
+  else
+    git init -b main "$dest" >/dev/null
+  fi
   (
     cd "$dest"
-    if [[ "$SKIP_INSTALL" == 1 ]]; then
+    if [[ "$NO_INSTALL" == 1 ]]; then
+      :
+    elif [[ "$SKIP_INSTALL" == 1 ]]; then
       format_project "$dest"
     else
-      npm install
+      if [[ "$NO_GIT" == 1 ]]; then
+        HUSKY=0 npm install
+      else
+        npm install
+      fi
       format_project "$dest"
       npx prisma generate
       npx prisma migrate deploy
@@ -119,7 +135,9 @@ finish_project() {
   )
   echo "项目已创建: $dest"
   echo "包名已替换为 ${name}_nest"
-  if [[ "$SKIP_INSTALL" == 1 ]]; then
+  if [[ "$NO_INSTALL" == 1 ]]; then
+    echo "已跳过依赖安装、Prisma 客户端/数据库生成和格式化"
+  elif [[ "$SKIP_INSTALL" == 1 ]]; then
     echo "已跳过依赖安装、Prisma 客户端和数据库生成"
   else
     echo "已复制 .env，并生成 Prisma 客户端和数据库"
@@ -212,6 +230,7 @@ create_local() {
   mkdir -p "$dest"
   tar -C "$source" \
     --exclude .git \
+    --exclude .harness \
     --exclude node_modules \
     --exclude dist \
     --exclude src/generated \
@@ -232,6 +251,8 @@ for arg in "$@"; do
     --no-doc) NO_DOC=1 ;;
     --no-rules) NO_RULES=1 ;;
     --skip-install) SKIP_INSTALL=1 ;;
+    --no-install) NO_INSTALL=1 ;;
+    --no-git) NO_GIT=1 ;;
     --) ;;
     *) positionals+=("$arg") ;;
   esac

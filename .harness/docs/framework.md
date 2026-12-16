@@ -34,7 +34,9 @@ bash scripts/create.sh local /path/to/<product>
 
 tag push 后可直接 `git clone --branch v0.1.0 https://git.liangbaiqiang.com/bql/bq_nest.git`。远程 `create.sh` 当前默认 `REF=main`；在 `v0.1.0` 发布到远端前，远程模式不能视为批准基线。需要远程时显式固定 `BQ_REF=v0.1.0`。
 
-`create.sh` 支持 `--no-doc` / `--no-rules` / `--skip-install`。生成后包名/端名是
+`create.sh` 支持 `--no-doc` / `--no-rules` / `--skip-install` / `--no-install` / `--no-git`。
+`--skip-install` 保留为测试用本地脚手架（跳过依赖/Prisma/数据库，仍格式化）；`--no-install` 跳过依赖、
+Prisma/数据库和格式化，不需要 Prettier；`--no-git` 跳过 git init。生成后包名/端名是
 `<product>_nest`（例如 `shop` → `shop_nest`）；生成物不包含 `create.sh`、`apply-name.mjs`、
 `check_generator.sh` 或 `check:generator`。
 

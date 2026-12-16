@@ -6,7 +6,7 @@ NestJS 服务端脚手架。领域、应用、基础设施和命名与 `bq_react
 
 ## 创建项目
 
-项目名是目标目录的最后一段，需为小写字母开头，只含小写字母、数字和连字符。两种模式都会执行 `npm install`，复制 `.env`，并生成 Prisma 客户端和数据库。
+项目名是目标目录的最后一段，需为小写字母开头，只含小写字母、数字和连字符。默认会执行 `npm install`，复制 `.env`，并生成 Prisma 客户端和数据库；可用 `--no-install` 跳过依赖/Prisma/格式化，`--no-git` 跳过 git init。生成的代码项目不包含框架自己的 `.harness` 标准源。
 
 ### 远程
 
@@ -32,10 +32,17 @@ bash scripts/create.sh local /path/to/shop
 
 - `--no-doc`：不带 `doc` 目录及其内部文件
 - `--no-rules`：不带 `rules`、`skills`，以及 `.cursor` 中的副本
+- `--skip-install`：本地测试用；跳过依赖、Prisma 客户端和数据库生成，仍做 Prettier 格式化
+- `--no-install`：跳过依赖、Prisma 客户端/数据库生成和格式化（脚手架/交付项目用，不需要 Prettier）
+- `--no-git`：跳过 `git init` 并移除 `.git`
 
 ```bash
 bash scripts/create.sh local /path/to/shop --no-doc --no-rules
+bash scripts/create.sh local /path/to/shop --no-install --no-git
 ```
+
+生成的代码项目不包含框架仓的 `.harness` 标准源；使用 `--no-git` 且仍执行安装时，`npm install` 以
+`HUSKY=0` 跳过 husky prepare。
 
 生成之后：
 
