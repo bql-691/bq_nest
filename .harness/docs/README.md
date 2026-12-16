@@ -1,6 +1,6 @@
 # bq_nest 框架文档
 
-本目录属于 **bq_nest 框架仓**，承载 bq_nest 框架准入文档。`bq_project_standards` 仍是未完成迁移的完整来源，旧文件在最终退役前保留。
+本目录属于 **bq_nest 框架仓**，承载 bq_nest 框架准入文档。它是当前权威来源；`bq_project_standards` 旧仓库已于 2026-12-16 从本地工作区删除，旧文件不再保留，历史链接不再解析。
 
 ## 1. 来源与归属
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | 源仓库 | `bq_project_standards`（源标准 `0.42.0`，源提交 `9a2194b6`） |
 | 迁移阶段 | 框架文档第二阶段（2026-12-16） |
-| 旧源状态 | 保留；未删除、未修改 |
+| 旧源状态 | 已于 2026-12-16 从本地工作区删除；历史链接不再解析 |
 | 机器登记 | harness `frameworks/index.json` 的 `bq_nest`，`doc` 指向本目录 `framework.md` |
 | 迁移映射 | [MIGRATION](../../../../bq-standard-harness/docs/process/MIGRATION.md) |
 

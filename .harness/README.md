@@ -10,6 +10,7 @@
 ## 2. 来源与状态
 
 - 源标准：`bq_project_standards@0.42.0`（提交 `9a2194b6`）。
-- 旧源仍在，未删除、未修改；最终退役前继续作为来源与对照。
+- `bq_project_standards` 旧仓库已于 2026-12-16 从本地工作区删除；当前框架文档的权威来源是
+  `bq_nest` 框架仓 `.harness/docs/`，历史源路径仅作 provenance 记录。
 - harness `frameworks/index.json` 的 `bq_nest.doc` 已指向 `docs/framework.md`。
 - 创建本目录不属于策略/运行时变更；如未来为 bq_nest 增加 tech pack 或 manifest，必须单独设计、评审并与本目录的文档身份区分。

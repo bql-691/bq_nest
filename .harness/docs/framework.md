@@ -1,6 +1,6 @@
 # bq_nest
 
-> 迁移状态（框架文档第二阶段）：本文件迁移自 `bq_project_standards/技术框架/bq_nest.md`（源标准 `0.42.0`，源提交 `9a2194b6`）；`bq_project_standards` 仍是未完成迁移的完整来源，旧文件未被删除。正文只做搬家、路径/链接修正与去重指针；权威映射见 [MIGRATION](<../../../../bq-standard-harness/docs/process/MIGRATION.md>)。
+> 迁移状态（框架文档第二阶段）：本文件迁移自 `bq_project_standards/技术框架/bq_nest.md`（源标准 `0.42.0`，源提交 `9a2194b6`）；`bq_project_standards` 旧仓库已于 2026-12-16 从本地工作区删除；当前权威来源是本框架仓 `.harness/docs/`，正文中指向旧仓库的历史相对链接与命令示例不再解析或执行，迁移时的来源信息与路径写法保留。正文只做搬家、路径/链接修正与去重指针；权威映射见 [MIGRATION](<../../../../bq-standard-harness/docs/process/MIGRATION.md>)。
 
 状态：已确认
 版本：1
@@ -96,5 +96,5 @@ PC 交付包的组件目录固定为 `<product>_pc/bq_nest/`，它是 bundle 内
 - 环：Adopt。
 - 批准版本：`v0.1.0`。
 - Owner：System Tech Manager。
-- 评审：2026-12-01 独立质量评审通过（[记录](../../../../bq_project_standards/research/2026-12-01/quality-review-bq_nest-20261201-final.md)）。
+- 评审：2026-12-01 独立质量评审通过（原记录路径 `bq_project_standards/research/2026-12-01/quality-review-bq_nest-20261201-final.md`；旧仓库已于 2026-12-16 删除，原链接不再解析）。
 - 复审：每季度；下次 2027-03-01。
