@@ -75,6 +75,14 @@ PC 交付包的组件目录固定为 `<product>_pc/bq_nest/`，它是 bundle 内
 - 门禁：[门禁](../../doc/框架/规范/门禁.md)
 - 技能：[skills](../../skills)
 
+代码约束/检查通过 harness framework provider 的 G5 framework gate `check:code` 执行：
+`.harness/framework.manifest.json` 调用 `.harness/gates/code-gates.mjs`，包装用 `BQ_PROJECT_ROOT`
+定位交付项目根后，以项目根为 cwd 运行框架仓根 `scripts/` 的八项依赖无关代码检查（structure、
+naming、architecture、file size、comments、docs、i18n、tech）。`format:check`（Prettier）与
+`lint`（oxlint）依赖安装与格式化环境，不在该 G5 代码约束 gate 内，仍由项目安装依赖后通过自己的
+`npm run check` 执行；`check_generator.sh` 只用于框架模板回归。bq_nest 仍没有 tech policy pack，
+不虚构 `bq_nest-standard`；框架代码约束不从 tech policy pack 进入门禁。
+
 ## 5. 系统级约束
 
 - 契约：成功响应 `{ code: 200, message: 'ok', data }`；失败 `code` 与 HTTP 状态一致，`data` 为 `null`；以项目 `contracts/` 为准。

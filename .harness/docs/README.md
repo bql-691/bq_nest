@@ -18,6 +18,6 @@
 
 ## 3. 边界
 
-- 本目录只放文档。`.harness/` 下现在有 `framework.manifest.json` 用于 registry/loader 兼容；当前仍没有 bq_nest tech policy pack、checks 或 conformance，行为与门禁实现未改变。
+- 本目录只放文档。`.harness/` 下有 `framework.manifest.json`（G5 gate `check:code` 调用 `gates/code-gates.mjs` 代码门禁包装）用于 registry/loader 与框架代码约束执行；当前仍没有 bq_nest tech policy pack、checks 或 conformance。框架代码约束通过 framework gate 执行，不进入 tech policy pack。
 - 框架仓 `doc/`、`rules/`、`skills/` 仍留在仓根；`framework.md` 中的链接指向这些原位文件。
 - harness 全局框架登记说明在 [frameworks/docs/README.md](../../../../bq-standard-harness/frameworks/docs/README.md)；框架路径解析说明见 [frameworks/README.md](../../../../bq-standard-harness/frameworks/README.md)。
