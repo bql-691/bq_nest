@@ -15,7 +15,7 @@
 NestJS 服务端脚手架。入口仓库：`bq_cli/nest`。
 
 适用：需要 HTTP API、认证、Prisma 数据访问、i18n 的服务端；PC 交付包的本地服务
-（`<product>_pc/bq_nest/`）；跨端 API 交付单元。
+（`<delivery>/bq_nest/`，交付根即 `<product>_pc` end）；跨端 API 交付单元。
 
 不适用：纯静态站点、无服务端的客户端工具、需要其他语言运行时的后端；**不能当 client /
 renderer / Electron 壳**，不渲染 UI，不承担 Electron 生命周期。`bq_nest` 是当前唯一已批准
@@ -40,8 +40,8 @@ Prisma/数据库和格式化，不需要 Prettier；`--no-git` 跳过 git init�
 `<product>_nest`（例如 `shop` → `shop_nest`）；生成物不包含 `create.sh`、`apply-name.mjs`、
 `check_generator.sh` 或 `check:generator`。
 
-PC 交付包的组件目录固定为 `<product>_pc/bq_nest/`，它是 bundle 内 component slot，不是端
-目录，不能放到项目根；`framework` 字段仍写 `bq_nest@v0.1.0`。规则见
+PC 交付包的组件目录固定为 `<delivery>/bq_nest/`（交付根即 `<product>_pc` end），它是 bundle 内
+component slot，不是独立端；`framework` 字段仍写 `bq_nest@v0.1.0`。规则见
 [命名规范](../../../../bq-standard-harness/docs/process/命名规范.md)。
 
 本地/远程模式见 [bq_nest README](../../README.md)。
@@ -77,8 +77,8 @@ PC 交付包的组件目录固定为 `<product>_pc/bq_nest/`，它是 bundle 内
 
 代码约束/检查通过 harness framework provider 的 G5 framework gate `check:code` 执行：
 `.harness/framework.manifest.json` 调用 `.harness/gates/code-gates.mjs`，包装用 `BQ_PROJECT_ROOT`
-定位交付项目根后，以项目根为 cwd 运行框架仓根 `scripts/` 的八项依赖无关代码检查（structure、
-naming、architecture、file size、comments、docs、i18n、tech）。`format:check`（Prettier）与
+定位被检查代码根（single 为项目根；PC bundle 为 `<delivery>/bq_nest/`）后，以该代码根为 cwd 运行框架仓根
+`scripts/` 的八项依赖无关代码检查（structure、naming、architecture、file size、comments、docs、i18n、tech）。`format:check`（Prettier）与
 `lint`（oxlint）依赖安装与格式化环境，不在该 G5 代码约束 gate 内，仍由项目安装依赖后通过自己的
 `npm run check` 执行；`check_generator.sh` 只用于框架模板回归。bq_nest 仍没有 tech policy pack，
 不虚构 `bq_nest-standard`；框架代码约束不从 tech policy pack 进入门禁。

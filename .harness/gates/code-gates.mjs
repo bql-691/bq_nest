@@ -10,9 +10,10 @@
  *
  * 行为：
  * - 从环境变量 `BQ_PROJECT_ROOT` 读取被检查项目根（harness `runFrameworkGates` 注入）；
- * - 项目根必须有自己的 `package.json`；否则视为不是单交付代码根（如 system/bundle），
- *   stderr 说明后输出空 findings（显式跳过，不静默把“没找到代码”当“检查通过”）；
- * - 直接用 argv 运行框架仓根 `scripts/` 的八个依赖无关代码检查脚本，cwd=项目根、shell=false；
+ * - 单交付项目的代码根是项目根；PC bundle（project.json#mode=bundle）的代码根固定为
+ *   `<项目根>/bq_nest/`。解析后的代码根必须有自己的 `package.json`；否则在 stderr 说明后
+ *   输出空 findings（显式跳过，不静默把“没找到代码”当“检查通过”）；
+ * - 直接用 argv 运行框架仓根 `scripts/` 的八个依赖无关代码检查脚本，cwd=解析后的代码根、shell=false；
  *   这些脚本以 cwd 为检查根，因此不传 `--root` 参数；
  * - 每个失败检查输出一条 error finding（code 前缀 `CODE-GATE-`），包装自身始终退出 0；
  *   脚本缺失、启动失败、非 0 退出、信号终止、脚本自身因缺失输入/依赖报错都转为 finding，
@@ -32,6 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FRAMEWORK_ROOT = path.resolve(HERE, '..', '..');
 const SCRIPTS_DIR = path.join(FRAMEWORK_ROOT, 'scripts');
 const PROJECT_ROOT_ENV = 'BQ_PROJECT_ROOT';
+const COMPONENT_DIR = 'bq_nest';
 const MAX_CAPTURE = 8 * 1024 * 1024;
 const MAX_MESSAGE_OUTPUT = 4000;
 
@@ -105,7 +107,8 @@ function runScript(scriptPath, cwd) {
         // 安全边界：argv 数组、不经过 shell；manifest/env 中的字符串不会被解释。
         shell: false,
         stdio: ['ignore', 'pipe', 'pipe'],
-        env: process.env,
+        // 子检查脚本看到的是解析后的代码根（bundle 时为 <项目根>/bq_nest），与 cwd 一致。
+        env: { ...process.env, [PROJECT_ROOT_ENV]: cwd },
       });
     } catch (error) {
       finish({ exitCode: null, signal: null, error });
@@ -127,6 +130,25 @@ function runScript(scriptPath, cwd) {
 
 function emit(findings) {
   process.stdout.write(`${JSON.stringify({ findings })}\n`);
+}
+
+/**
+ * 解析被检查的代码根：
+ * - single（无 project.json 或 mode!=bundle）：项目根；
+ * - bundle：固定组件目录 <项目根>/bq_nest。
+ * project.json 缺失/坏掉按单交付项目根处理，保持旧行为；不读取 ends 猜测。
+ */
+function resolveCodeRoot(projectRoot) {
+  let project = null;
+  try {
+    project = JSON.parse(fs.readFileSync(path.join(projectRoot, 'project.json'), 'utf8'));
+  } catch {
+    project = null;
+  }
+  if (project && project.mode === 'bundle') {
+    return { mode: 'bundle', codeRoot: path.join(projectRoot, COMPONENT_DIR) };
+  }
+  return { mode: 'single', codeRoot: projectRoot };
 }
 
 function checkFinding(check, result, projectRoot) {
@@ -188,11 +210,12 @@ async function main() {
     return;
   }
 
-  // 单交付项目的代码根 = 项目根，必然有 package.json。system/bundle 等代码不在项目根的
-  // 布局本轮不支持；显式跳过并写 stderr，绝不把“没有可检查代码”伪装成检查通过。
-  if (!fs.existsSync(path.join(projectRoot, 'package.json'))) {
+  // 单交付项目的代码根 = 项目根；PC bundle 的代码根 = <项目根>/bq_nest。
+  // 解析后的代码根没有 package.json 时显式跳过并写 stderr，绝不把“没有可检查代码”伪装成检查通过。
+  const { mode, codeRoot } = resolveCodeRoot(projectRoot);
+  if (!fs.existsSync(path.join(codeRoot, 'package.json'))) {
     process.stderr.write(
-      `[code-gates] skip: ${projectRoot} 没有 package.json；bq_nest 代码门禁只检查单交付项目根代码（system/bundle 暂不支持）。\n`,
+      `[code-gates] skip: ${codeRoot} 没有 package.json；bq_nest 代码门禁检查${mode === 'bundle' ? `bundle 组件 ${COMPONENT_DIR}/` : '单交付项目根'}代码。\n`,
     );
     emit([]);
     return;
@@ -208,12 +231,12 @@ async function main() {
       missingScripts.push(check.script);
       continue;
     }
-    const result = await runScript(scriptPath, projectRoot);
+    const result = await runScript(scriptPath, codeRoot);
     if (!result.error && result.exitCode === 0) {
       checked += 1;
       continue;
     }
-    findings.push(checkFinding(check, result, projectRoot));
+    findings.push(checkFinding(check, result, codeRoot));
   }
 
   if (missingScripts.length > 0) {
@@ -228,11 +251,11 @@ async function main() {
 
   if (findings.length === 0) {
     process.stderr.write(
-      `[code-gates] check:code ok（${checked} 项） · ${projectRoot}\n`,
+      `[code-gates] check:code ok（${checked} 项） · ${codeRoot}\n`,
     );
   } else {
     process.stderr.write(
-      `[code-gates] check:code failed（${findings.length} 项） · ${projectRoot}\n`,
+      `[code-gates] check:code failed（${findings.length} 项） · ${codeRoot}\n`,
     );
   }
   emit(findings);

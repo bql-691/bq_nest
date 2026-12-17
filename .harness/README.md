@@ -21,7 +21,8 @@ framework manifest/overlay、框架代码门禁与代码脚手架。
 
 - **入口**：`cmd=["node","gates/code-gates.mjs"]`、`cwd=.`、`timeoutMs=300000`。
 - **被检查项目根**：harness 通过 `BQ_PROJECT_ROOT` 注入项目根（`bq check --dir` / `bq sign` /
-  `bq framework check` 共用）；包装把子进程 cwd 设为该根，框架脚本按 cwd 检查项目。交付项目不复制
+  `bq framework check` 共用）；single 的代码根是项目根，PC bundle（`project.json#mode=bundle`）的代码根
+  是 `<项目根>/bq_nest`。包装把子进程 cwd 设为解析后的代码根，框架脚本按 cwd 检查项目。交付项目不复制
   `.harness` 或框架脚本。
 - **非 shell**：包装用 `spawn` + argv + `shell:false` 运行框架仓根 `scripts/` 中的脚本；不拼接命令字符串。
 - **代码约束（全部运行，不依赖 npm install）**：`check_structure.mjs`、`check_naming.mjs`、
@@ -35,8 +36,8 @@ framework manifest/overlay、框架代码门禁与代码脚手架。
   error finding。`check_architecture.mjs` / `check_comments.mjs` 的基线缺失按其现有脚本语义处理（不重写检查）。
 - **框架脚本缺失**：八个脚本中任一在框架仓缺失时输出 `CODE-GATE-SCRIPTS-MISSING`，其余脚本仍继续运行；
   定位 `BQ_PROJECT_ROOT` 失败输出 `CODE-GATE-PROJECT-ROOT-MISSING` / `CODE-GATE-PROJECT-ROOT-INVALID`。
-- **skip 边界**：项目根没有 `package.json`（system/bundle 的代码在子目录，本轮不支持）时，在 stderr 写明
-  skip 并输出空 findings。这是显式限制，不是代码检查通过；单交付项目的代码根在项目根且有 `package.json`。
+- **skip 边界**：解析后的代码根没有 `package.json` 时，在 stderr 写明 skip 并输出空 findings（bundle 为
+  `<项目根>/bq_nest`，不回退交付根）。这是显式跳过，不是代码检查通过。
 - **install/format-dependent，不在本 G5 code gate**：`format:check`（Prettier）与 `lint`（oxlint）依赖
   npm 安装与格式化环境，由项目安装依赖后通过自己的 `npm run check` 执行。这与 bq_react `check:code`
   排除 eslint/prettier 的划分一致；此处明确记录，不把未运行说成通过。

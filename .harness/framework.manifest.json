@@ -16,5 +16,5 @@
       "timeoutMs": 300000
     }
   ],
-  "note": "框架代码约束通过本 manifest 的 G5 framework gate check:code 执行：.harness/gates/code-gates.mjs 用 BQ_PROJECT_ROOT 定位被检查项目根，运行框架仓根 scripts/check_*.mjs 的八项依赖无关代码检查并转换为 findings。format:check/lint 依赖安装与格式化环境，不属于此 G5 代码约束 gate；check_generator.sh 只用于框架模板回归。项目根无 package.json（system/bundle）时显式 skip；bq_nest 仍无 tech policy pack，不虚构 bq_nest-standard。"
+  "note": "框架代码约束通过本 manifest 的 G5 framework gate check:code 执行：.harness/gates/code-gates.mjs 用 BQ_PROJECT_ROOT 定位被检查项目根，运行框架仓根 scripts/check_*.mjs 的八项依赖无关代码检查并转换为 findings。format:check/lint 依赖安装与格式化环境，不属于此 G5 代码约束 gate；check_generator.sh 只用于框架模板回归。被检查代码根（single 为项目根，PC bundle 为 <delivery>/bq_nest/）无 package.json 时显式 skip；bq_nest 仍无 tech policy pack，不虚构 bq_nest-standard。"
 }
